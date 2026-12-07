@@ -1,6 +1,8 @@
 import { Timestamp, collection, getDocs } from "firebase/firestore";
 
 import { db } from "@/firebase/firestore";
+import { getAllProductCosts } from "@/features/admin/products/services/productCostService";
+import { getTaxSettings } from "@/features/tax/services/taxService";
 
 /** Same limit as the dashboard's Inventory Alerts. */
 export const LOW_STOCK_AT = 5;
@@ -20,6 +22,10 @@ export interface InventoryReportRow {
   productName: string;
   sku: string;
   category: string;
+  hsnCode: string;
+  unit: string;
+  /** The product's own GST rate, or the store default. */
+  gstRate: number;
   purchasePrice: number;
   sellingPrice: number;
   stock: number;
@@ -55,13 +61,23 @@ const round2 = (value: number) => Math.round(value * 100) / 100;
 
 /** One download of all products. Filters run on screen. */
 export async function fetchInventoryRows(): Promise<InventoryReportRow[]> {
-  const snapshot = await getDocs(collection(db, "products"));
+  const [snapshot, costs, tax] = await Promise.all([
+    getDocs(collection(db, "products")),
+    // Cost prices live in an admin-only collection, not on the product.
+    getAllProductCosts().catch((error) => {
+      console.error("Could not load cost prices:", error);
+      return new Map<string, number>();
+    }),
+    getTaxSettings().catch(() => null),
+  ]);
+
+  const defaultRate = tax?.defaultRatePercent ?? 18;
 
   const rows = snapshot.docs.map((d): InventoryReportRow => {
     const p = d.data();
 
     const stock = typeof p.stock === "number" ? p.stock : num(p.quantity);
-    const purchasePrice = num(p.purchasePrice);
+    const purchasePrice = costs.get(d.id) ?? 0;
     const sellingPrice = typeof p.price === "number" ? p.price : num(p.sellingPrice);
 
     const stockStatus: StockStatus =
@@ -74,6 +90,9 @@ export async function fetchInventoryRows(): Promise<InventoryReportRow[]> {
       productName: String(p.name ?? p.title ?? "Unnamed product"),
       sku: String(p.sku ?? ""),
       category: String(p.category ?? "") || "Uncategorized",
+      hsnCode: typeof p.hsnCode === "string" ? p.hsnCode : "",
+      unit: typeof p.unit === "string" ? p.unit : "",
+      gstRate: typeof p.gstRate === "number" ? p.gstRate : defaultRate,
       purchasePrice,
       sellingPrice,
       stock,
@@ -104,7 +123,7 @@ export function buildInventoryReport(
 
     if (
       search &&
-      ![row.productName, row.sku, row.category].join(" ").toLowerCase().includes(search)
+      ![row.productName, row.sku, row.category, row.hsnCode].join(" ").toLowerCase().includes(search)
     ) {
       return false;
     }

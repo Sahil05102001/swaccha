@@ -62,9 +62,8 @@ const inr = (paise: number) =>
   })}`;
 
 // How a ₹2,800 product splits at a rate (inclusive pricing).
-function sample(rate: number) {
+function sample(rate: number, gross = 280000) {
   const basisPoints = Math.round(rate * 100);
-  const gross = 280000;
   const taxable = Math.round((gross * 10000) / (10000 + basisPoints));
 
   return { taxable, tax: gross - taxable };
@@ -83,6 +82,7 @@ function TaxForm({ initial }: { initial: TaxSettings }) {
   const errors = validate(form);
   const shown = submitted ? errors : {};
   const example = sample(form.defaultRatePercent);
+  const deliveryExample = sample(form.shippingRatePercent, 6000);
 
   const dirty = JSON.stringify(clean(form)) !== JSON.stringify(clean(initial));
 
@@ -208,7 +208,7 @@ function TaxForm({ initial }: { initial: TaxSettings }) {
               label="GST rate on delivery charge (%)"
               value={form.shippingRatePercent}
               onChange={(rate) => set("shippingRatePercent", Number(rate))}
-              helperText="Ask your CA which rate applies to delivery."
+              helperText="Also used for the small cart fee. Ask your CA which rate applies."
             />
           </Stack>
 
@@ -217,6 +217,21 @@ function TaxForm({ initial }: { initial: TaxSettings }) {
             the customer ₹2,800. On the invoice it shows as taxable value{" "}
             {inr(example.taxable)} plus GST {inr(example.tax)}.
           </Typography>
+
+          {form.shippingRatePercent > 0 ? (
+            <Typography variant="body2" color="text.secondary">
+              Delivery example: a ₹60 delivery charge at {form.shippingRatePercent}%
+              still costs the customer ₹60. On the invoice it shows as taxable value{" "}
+              {inr(deliveryExample.taxable)} plus GST {inr(deliveryExample.tax)}, and
+              the taxable value of the order includes it.
+            </Typography>
+          ) : (
+            <Typography variant="body2" color="text.secondary">
+              At 0%, no GST is charged on delivery or the small cart fee. They appear
+              on the invoice at their full amount and are not added to the taxable
+              value.
+            </Typography>
+          )}
         </Stack>
       </SectionCard>
 

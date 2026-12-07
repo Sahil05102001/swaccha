@@ -1,4 +1,3 @@
-
 import {
   addDoc,
   collection,
@@ -16,10 +15,10 @@ import {
   type QueryDocumentSnapshot,
   type DocumentData,
 } from "firebase/firestore";
-
 import { db } from "@/firebase/firestore";
 import type { Product, ProductFormData } from "../types/product";
 import { deleteCloudinaryProductImage } from "./productImageService";
+import { deleteProductCost, saveProductCost } from "./productCostService";
 
 const productsCollection = collection(db, "products");
 const GST_RATES = [0, 0.25, 3, 5, 18, 40];
@@ -326,6 +325,12 @@ export async function createProduct(product: ProductFormData) {
     updatedAt: serverTimestamp(),
   });
 
+  try {
+    await saveProductCost(created.id, product.purchasePrice);
+  } catch (error) {
+    console.error("Product saved, but the cost price was not:", error);
+  }
+
   return created.id;
 }
 
@@ -375,8 +380,8 @@ export async function updateProduct(
 
     ...(product.imagePublicId !== undefined
       ? {
-          imagePublicId: imagePublicId || deleteField(),
-        }
+        imagePublicId: imagePublicId || deleteField(),
+      }
       : {}),
 
     isActive: product.isActive,
@@ -391,13 +396,15 @@ export async function updateProduct(
 
     ...(product.badgeMode !== undefined
       ? {
-          badgeMode: badgeMode === "none" ? deleteField() : badgeMode,
-          badgeText: badgeMode === "custom" ? badgeText : deleteField(),
-        }
+        badgeMode: badgeMode === "none" ? deleteField() : badgeMode,
+        badgeText: badgeMode === "custom" ? badgeText : deleteField(),
+      }
       : {}),
 
     updatedAt: serverTimestamp(),
   });
+
+  await saveProductCost(id, product.purchasePrice);
 }
 
 export async function deleteProduct({
@@ -411,6 +418,8 @@ export async function deleteProduct({
   if (imagePublicId?.trim()) {
     await deleteCloudinaryProductImage(imagePublicId, id);
   }
+
+  await deleteProductCost(id).catch(() => undefined);
 
   // Delete the Firestore document only after Cloudinary succeeds.
   await deleteDoc(doc(db, "products", id));

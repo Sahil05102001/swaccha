@@ -19,7 +19,7 @@ export const DEFAULT_TAX: TaxSettings = {
   address: "",
   state: "Maharashtra",
   defaultRatePercent: 18,
-  shippingRatePercent: 18,
+  shippingRatePercent: 0,
 };
 
 // All amounts below are in paise, exactly as the server saves them.

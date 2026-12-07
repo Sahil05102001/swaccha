@@ -31,6 +31,7 @@ const initialFormData: ProductFormData = {
   sku: "",
   category: "",
   subcategory: "",
+  purchasePrice: "",
   productSize: "",
   unit: "",
   price: 0,
@@ -158,9 +159,9 @@ export default function AddProductDialog({
 
     const result = productSchema.safeParse(formData);
 
-    if (!result.success) {
-      const fieldErrors: ProductErrors = {};
+    const fieldErrors: ProductErrors = {};
 
+    if (!result.success) {
       result.error.issues.forEach((issue) => {
         const field = issue.path[0] as keyof ProductFormData;
 
@@ -168,9 +169,16 @@ export default function AddProductDialog({
           fieldErrors[field] = issue.message;
         }
       });
+    }
 
+    // Cost price is required for new products (needed for stock valuation).
+    const cost = formData.purchasePrice;
+    if (cost === "" || cost === undefined || !Number.isFinite(Number(cost)) || Number(cost) <= 0) {
+      fieldErrors.purchasePrice = "Enter the cost price (greater than 0).";
+    }
+
+    if (Object.keys(fieldErrors).length > 0) {
       setErrors(fieldErrors);
-      showFirstError();
       return;
     }
 

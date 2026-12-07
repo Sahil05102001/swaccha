@@ -136,6 +136,14 @@ service cloud.firestore {
     }
 
     // ==========================
+    // Product Costs (admin only)
+    // ==========================
+
+    match /productCosts/{productId} {
+      allow read, write: if isAdmin();
+    }
+
+    // ==========================
     // Users
     // ==========================
 

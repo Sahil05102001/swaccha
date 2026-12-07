@@ -21,31 +21,41 @@ import PromoMarquee from "@/components/ui/PromoMarquee";
 import { useStoreSettings } from "@/features/admin/hooks/useStoreSettings";
 import { useCart } from "@/features/cart/hooks/useCart";
 import ScrollToTop from "@/components/common/ScrollToTop";
+import MobileCartBar, { useMobileCartBar } from "@/components/ui/MobileCartBar";
+
 
 export default function CustomerLayout() {
   const navigate = useNavigate();
   const location = useLocation();
 
+
   const { data: settings } = useStoreSettings();
   const { data: cartItems } = useCart();
+  const { visible: cartBarVisible } = useMobileCartBar();
+
 
   const cartItemCount = (cartItems ?? []).reduce(
     (total, item) => total + item.quantity,
     0,
   );
 
+
   const getActiveValue = (): string | null => {
     const path = location.pathname;
+
 
     if (path === "/") return "/";
     if (path.startsWith("/orders")) return "/orders";
     if (path.startsWith("/wishlist")) return "/wishlist";
     if (path.startsWith("/cart")) return "/cart";
 
+
     return null;
   };
 
+
   const activeValue = getActiveValue();
+
 
   const navItems = [
     { label: "Home", path: "/", Icon: HomeOutlinedIcon },
@@ -53,6 +63,7 @@ export default function CustomerLayout() {
     { label: "Wishlist", path: "/wishlist", Icon: FavoriteBorderOutlinedIcon },
     { label: "Cart", path: "/cart", Icon: ShoppingCartOutlinedIcon },
   ];
+
 
   return (
     <Box
@@ -64,13 +75,18 @@ export default function CustomerLayout() {
         maxWidth: "100%",
         overflowX: "clip",
 
+
         // Black behind the reserved space for the mobile bottom navigation,
         // so the gap below the footer matches the footer.
         bgcolor: "#000000",
 
-        // Reserve space for mobile navigation and device safe area.
+
+        // Reserve space for the mobile cart bar, bottom navigation and
+        // device safe area.
         pb: {
-          xs: "calc(84px + env(safe-area-inset-bottom, 0px))",
+          xs: cartBarVisible
+            ? "calc(144px + env(safe-area-inset-bottom, 0px))"
+            : "calc(84px + env(safe-area-inset-bottom, 0px))",
           md: 0,
         },
       }}
@@ -84,6 +100,7 @@ export default function CustomerLayout() {
         }
       />
 
+
       {/* Navbar stays pinned at the top */}
       <Box
         sx={{
@@ -94,6 +111,7 @@ export default function CustomerLayout() {
       >
         <Navbar />
       </Box>
+
 
       {/* Page Content */}
       <Box
@@ -111,8 +129,14 @@ export default function CustomerLayout() {
         </Suspense>
       </Box>
 
+
       {/* Footer */}
       <Footer />
+
+
+      {/* Mobile cart bar */}
+      <MobileCartBar />
+
 
       {/* Mobile Bottom Navigation */}
       <Box
@@ -127,6 +151,7 @@ export default function CustomerLayout() {
           zIndex: 1200,
           p: "8px",
           borderRadius: "28px",
+
 
           // Dark frosted glass.
           background: "rgba(10, 14, 20, 0.78)",
@@ -144,6 +169,7 @@ export default function CustomerLayout() {
         >
           {navItems.map(({ label, path, Icon }) => {
             const isActive = activeValue === path;
+
 
             const icon =
               path === "/cart" ? (
@@ -167,6 +193,7 @@ export default function CustomerLayout() {
               ) : (
                 <Icon sx={{ fontSize: 24 }} />
               );
+
 
             return (
               <ButtonBase
@@ -192,9 +219,11 @@ export default function CustomerLayout() {
                   transition: "flex-grow 200ms ease, background-color 200ms ease",
                   WebkitTapHighlightColor: "transparent",
 
+
                   "@media (prefers-reduced-motion: reduce)": {
                     transition: "none",
                   },
+
 
                   "&.Mui-focusVisible": {
                     outline: "2px solid #00DDEB",
@@ -203,6 +232,7 @@ export default function CustomerLayout() {
                 }}
               >
                 {icon}
+
 
                 {isActive && (
                   <Typography

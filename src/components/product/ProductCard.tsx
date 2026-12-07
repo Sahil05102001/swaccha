@@ -10,18 +10,14 @@ import {
 import { useAuth } from "@/features/auth/AuthContext";
 import { useEffect, useState } from "react";
 import { getRating } from "@/features/reviews/utils/rating";
-
-
 import type {
   Product,
   ProductSticker,
   RotatingProductSticker,
 } from "@/features/products/types/product";
-
-
 import { useAddToCart } from "@/features/cart/hooks/useCart";
 import { useNavigate } from "react-router-dom";
-
+import { useTaxSettings } from "@/features/tax/hooks/useTax";
 
 interface ProductCardProps {
   product: Product;
@@ -49,14 +45,10 @@ export default function ProductCard({
 }: ProductCardProps) {
   const navigate = useNavigate();
   const addToCart = useAddToCart();
-
-
+  const { data: taxSettings } = useTaxSettings();
+  const showTaxNote = taxSettings?.enabled === true;
   const { loading } = useAuth();
-
-
   const [rotatingStickerIndex, setRotatingStickerIndex] = useState(0);
-
-
   const rotatingStickerTexts =
     rotatingSticker?.texts?.filter((text) => text.trim().length > 0) ?? [];
 
@@ -955,30 +947,30 @@ export default function ProductCard({
 
           {/* Tax information */}
 
-
-          <Typography
-            component="div"
-            sx={{
-              mt: 0.65,
-
-
-              color: "#52656B",
+          {showTaxNote && (
+            <Typography
+              component="div"
+              sx={{
+                mt: 0.65,
 
 
-              fontSize: {
-                xs: "0.68rem",
-                sm: "0.72rem",
-              },
+                color: "#52656B",
 
 
-              fontWeight: 400,
+                fontSize: {
+                  xs: "0.68rem",
+                  sm: "0.72rem",
+                },
 
 
-              lineHeight: 1.2,
-            }}
-          >
-            MRP incl. of all taxes
-          </Typography>
+                fontWeight: 400,
+
+
+                lineHeight: 1.2,
+              }}
+            >
+              MRP incl. of all taxes
+            </Typography>)}
         </Box>
 
 

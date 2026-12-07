@@ -37,6 +37,7 @@ export interface ProductFormData {
   sku: string;
   category: string;
   subcategory: string;
+  purchasePrice?: number | "";
   productSize: number | "";
   unit: string;
   price: number;

@@ -13,6 +13,7 @@ import {
 import { db } from "@/firebase/firestore";
 import { isUnpaidRazorpayOrder } from "@/features/orders/services/orderService";
 import type { Order } from "@/features/orders/types/order";
+import { displayTaxablePaise } from "@/features/tax/utils/taxableValue";
 
 /** Safety limit for one report, so a huge range can't freeze the browser. */
 export const MAX_REPORT_ORDERS = 2000;
@@ -57,6 +58,25 @@ export interface SalesReportRow {
   /** GST included in netAmount. */
   gstAmount: number;
   countsAsSale: boolean;
+
+  /** Tax invoice number, if one was issued. */
+  invoiceNumber: string;
+  /** Delivery state (the GST place of supply). */
+  placeOfSupply: string;
+  gstApplied: boolean;
+  subtotal: number;
+  discount: number;
+  shippingCharge: number;
+  /** Value before GST. Delivery with no GST is left out. 0 when GST was off. */
+  taxableAmount: number;
+  /** GST on the invoice, before any credit notes. */
+  cgst: number;
+  sgst: number;
+  igst: number;
+  /** Credit note numbers for refunds on this order. */
+  creditNotes: string;
+  /** GST reversed by those credit notes. */
+  creditNoteGst: number;
 }
 
 export interface SalesReportSummary {
@@ -67,6 +87,15 @@ export interface SalesReportSummary {
   gstIncluded: number;
   refundedAmount: number;
   cancelledOrders: number;
+  /** Totals below are for orders counted as sales and GST orders only. */
+  taxableValue: number;
+  cgst: number;
+  sgst: number;
+  igst: number;
+  totalGst: number;
+  creditNoteGst: number;
+  shippingCharged: number;
+  discountGiven: number;
 }
 
 export interface SalesReportRaw {
@@ -111,6 +140,17 @@ function toRow(id: string, data: DocumentData): SalesReportRow | null {
     gstPaise = Math.max(0, tax.totalTaxPaise - credited);
   }
 
+  const appliedTax = tax?.applied === true ? tax : null;
+
+  const creditNoteGstPaise = refunds.reduce(
+    (t, r) =>
+      t +
+      (r.creditNote
+        ? r.creditNote.cgstPaise + r.creditNote.sgstPaise + r.creditNote.igstPaise
+        : 0),
+    0,
+  );
+
   const productsSold = Array.isArray(order.items)
     ? order.items.reduce(
       (total, item) =>
@@ -135,6 +175,22 @@ function toRow(id: string, data: DocumentData): SalesReportRow | null {
     netAmount: netPaise / 100,
     gstAmount: gstPaise / 100,
     countsAsSale,
+
+    invoiceNumber: typeof order.invoiceNumber === "string" ? order.invoiceNumber : "",
+    placeOfSupply: order.shippingAddress?.state ?? "",
+    gstApplied: appliedTax !== null,
+    subtotal: typeof order.subtotal === "number" ? order.subtotal : 0,
+    discount: typeof order.discount === "number" ? order.discount : 0,
+    shippingCharge: typeof order.shippingCharge === "number" ? order.shippingCharge : 0,
+    taxableAmount: appliedTax ? displayTaxablePaise(appliedTax) / 100 : 0,
+    cgst: appliedTax ? appliedTax.cgstPaise / 100 : 0,
+    sgst: appliedTax ? appliedTax.sgstPaise / 100 : 0,
+    igst: appliedTax ? appliedTax.igstPaise / 100 : 0,
+    creditNotes: refunds
+      .map((r) => r.creditNote?.number)
+      .filter((n): n is string => !!n)
+      .join(", "),
+    creditNoteGst: creditNoteGstPaise / 100,
   };
 }
 
@@ -204,6 +260,13 @@ export function buildSalesReport(
   let orders = 0;
   let units = 0;
   let cancelled = 0;
+  let taxablePaise = 0;
+  let cgstPaise = 0;
+  let sgstPaise = 0;
+  let igstPaise = 0;
+  let creditGstPaise = 0;
+  let shippingPaise = 0;
+  let discountPaise = 0;
 
   for (const row of rows) {
     if (row.countsAsSale) {
@@ -212,6 +275,13 @@ export function buildSalesReport(
       netPaise += Math.round(row.netAmount * 100);
       gstPaise += Math.round(row.gstAmount * 100);
       refundedPaise += Math.round(row.refundedAmount * 100);
+      taxablePaise += Math.round(row.taxableAmount * 100);
+      cgstPaise += Math.round(row.cgst * 100);
+      sgstPaise += Math.round(row.sgst * 100);
+      igstPaise += Math.round(row.igst * 100);
+      creditGstPaise += Math.round(row.creditNoteGst * 100);
+      shippingPaise += Math.round(row.shippingCharge * 100);
+      discountPaise += Math.round(row.discount * 100);
     } else {
       cancelled++;
     }
@@ -228,6 +298,14 @@ export function buildSalesReport(
       gstIncluded: gstPaise / 100,
       refundedAmount: refundedPaise / 100,
       cancelledOrders: cancelled,
+      taxableValue: taxablePaise / 100,
+      cgst: cgstPaise / 100,
+      sgst: sgstPaise / 100,
+      igst: igstPaise / 100,
+      totalGst: (cgstPaise + sgstPaise + igstPaise) / 100,
+      creditNoteGst: creditGstPaise / 100,
+      shippingCharged: shippingPaise / 100,
+      discountGiven: discountPaise / 100,
     },
   };
 }

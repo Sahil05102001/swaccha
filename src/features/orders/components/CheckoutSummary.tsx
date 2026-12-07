@@ -5,6 +5,8 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
+import type { GstPreview } from "@/features/tax/utils/estimateTax";
+
 
 interface CheckoutSummaryProps {
   subtotal: number;
@@ -13,7 +15,10 @@ interface CheckoutSummaryProps {
   discount?: number;
   couponCode?: string;
   shippingNote?: string;
+  /** Pass only when GST is switched on. */
+  gst?: GstPreview;
 }
+
 
 const COLORS = {
   white: "#FFFFFF",
@@ -24,8 +29,17 @@ const COLORS = {
   blueText: "#0891B2",
 };
 
+
 const formatPrice = (value: number) =>
   `₹${value.toLocaleString("en-IN")}`;
+
+
+const fromPaise = (paise: number) =>
+  `₹${(paise / 100).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+
 
 function Row({
   label,
@@ -55,6 +69,7 @@ function Row({
         {label}
       </Typography>
 
+
       <Typography
         sx={{
           color: strong ? COLORS.blueText : COLORS.text,
@@ -69,6 +84,7 @@ function Row({
   );
 }
 
+
 export default function CheckoutSummary({
   subtotal,
   shipping,
@@ -76,6 +92,7 @@ export default function CheckoutSummary({
   discount = 0,
   couponCode,
   shippingNote,
+  gst,
 }: CheckoutSummaryProps) {
   return (
     <Card
@@ -110,11 +127,13 @@ export default function CheckoutSummary({
           Order summary
         </Typography>
 
+
         <Stack spacing={2}>
           <Row
             label="Subtotal"
             value={formatPrice(subtotal)}
           />
+
 
           <Row
             label="Shipping"
@@ -126,6 +145,7 @@ export default function CheckoutSummary({
             </Typography>
           )}
 
+
           {discount > 0 && (
             <Row
               label={couponCode ? `Discount (${couponCode})` : "Discount"}
@@ -133,15 +153,36 @@ export default function CheckoutSummary({
             />
           )}
 
+
           <Divider
             sx={{ borderColor: COLORS.border }}
           />
+
 
           <Row
             label="Total"
             value={formatPrice(total)}
             strong
           />
+
+          {gst && (
+            <>
+              <Divider sx={{ borderColor: COLORS.border }} />
+              <Typography sx={{ fontSize: "0.78rem", color: COLORS.muted }}>
+                GST is already included in the total.
+              </Typography>
+              <Row label="Taxable value" value={fromPaise(gst.taxablePaise)} />
+              {gst.intraState ? (
+                <>
+                  <Row label="CGST" value={fromPaise(gst.cgstPaise)} />
+                  <Row label="SGST" value={fromPaise(gst.sgstPaise)} />
+                </>
+              ) : (
+                <Row label="IGST" value={fromPaise(gst.igstPaise)} />
+              )}
+              <Row label="Total GST" value={fromPaise(gst.totalTaxPaise)} />
+            </>
+          )}
         </Stack>
       </CardContent>
     </Card>

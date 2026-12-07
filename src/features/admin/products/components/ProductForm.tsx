@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 
 import {
@@ -397,6 +396,29 @@ export default function ProductForm({
               </Typography>
             )}
           </Box>
+        </Grid>
+
+        {/* Cost price */}
+        <Grid size={{ xs: 12, md: 6 }}>
+          <TextField
+            required
+            fullWidth
+            type="number"
+            label="Cost price (₹)"
+            value={formData.purchasePrice ?? ""}
+            error={!!errors.purchasePrice}
+            helperText={
+              errors.purchasePrice ||
+              "What you pay per unit, excluding GST. Only admins can see this."
+            }
+            slotProps={{ htmlInput: { min: 0, step: "0.01" } }}
+            onChange={(e) =>
+              onChange(
+                "purchasePrice",
+                e.target.value === "" ? "" : Number(e.target.value),
+              )
+            }
+          />
         </Grid>
 
         {/* Stock */}

@@ -45,15 +45,21 @@ export default function SalesReportTable({ rows, page, onPageChange }: Props) {
         <Table size="small">
           <TableHead>
             <TableRow>
-              <TableCell>Order</TableCell>
+              <TableCell>Order / invoice</TableCell>
               <TableCell>Customer</TableCell>
               <TableCell>Date</TableCell>
+              <TableCell>State</TableCell>
               <TableCell>Status</TableCell>
               <TableCell>Payment</TableCell>
               <TableCell align="right">Units</TableCell>
               <TableCell align="right">Total</TableCell>
               <TableCell align="right">Refunded</TableCell>
               <TableCell align="right">Net sales</TableCell>
+              <TableCell align="right">Taxable</TableCell>
+              <TableCell align="right">CGST</TableCell>
+              <TableCell align="right">SGST</TableCell>
+              <TableCell align="right">IGST</TableCell>
+              <TableCell>Credit note</TableCell>
               <TableCell align="right">GST incl.</TableCell>
             </TableRow>
           </TableHead>
@@ -61,7 +67,12 @@ export default function SalesReportTable({ rows, page, onPageChange }: Props) {
           <TableBody>
             {pageRows.map((row) => (
               <TableRow key={row.id}>
-                <TableCell sx={{ whiteSpace: "nowrap" }}>{row.orderId}</TableCell>
+                <TableCell sx={{ whiteSpace: "nowrap" }}>
+                  {row.orderId}
+                  <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+                    {row.invoiceNumber || "-"}
+                  </Typography>
+                </TableCell>
 
                 <TableCell>
                   <Typography variant="body2" sx={{ fontWeight: 600 }}>
@@ -77,6 +88,8 @@ export default function SalesReportTable({ rows, page, onPageChange }: Props) {
                 </TableCell>
 
                 <TableCell sx={{ whiteSpace: "nowrap" }}>{dmy(row.orderDate)}</TableCell>
+
+                <TableCell sx={{ whiteSpace: "nowrap" }}>{row.placeOfSupply || "-"}</TableCell>
 
                 <TableCell>
                   <OrderStatusChip status={row.orderStatus as OrderStatus} />
@@ -113,6 +126,21 @@ export default function SalesReportTable({ rows, page, onPageChange }: Props) {
                     </Typography>
                   )}
                 </TableCell>
+
+                <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
+                  {row.gstApplied ? money(row.taxableAmount) : "-"}
+                </TableCell>
+                <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
+                  {row.gstApplied ? money(row.cgst) : "-"}
+                </TableCell>
+                <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
+                  {row.gstApplied ? money(row.sgst) : "-"}
+                </TableCell>
+                <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
+                  {row.gstApplied ? money(row.igst) : "-"}
+                </TableCell>
+
+                <TableCell sx={{ whiteSpace: "nowrap" }}>{row.creditNotes || "-"}</TableCell>
 
                 <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
                   {row.gstAmount > 0 ? money(row.gstAmount) : "-"}

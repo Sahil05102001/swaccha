@@ -1,4 +1,5 @@
 import { Box, Stack, Typography } from "@mui/material";
+import { useTaxSettings } from "@/features/tax/hooks/useTax";
 
 interface ProductPriceProps {
   price: number;
@@ -17,7 +18,8 @@ export default function ProductPrice({
 }: ProductPriceProps) {
   const safePrice = Number.isFinite(price) ? price : 0;
   const safeMrp = Number.isFinite(mrp) ? mrp : 0;
-
+  const { data: taxSettings } = useTaxSettings();
+  const showTaxNote = taxSettings?.enabled === true;
   const hasValidPricing =
     safePrice > 0 && safeMrp > 0;
 
@@ -137,18 +139,19 @@ export default function ProductPrice({
       )}
 
       {/* Tax note */}
-      <Typography
-        sx={{
-          color: COLORS.muted,
-          fontSize: {
-            xs: "0.75rem",
-            sm: "0.8rem",
-          },
-          lineHeight: 1.3,
-        }}
-      >
-        MRP incl. of all taxes
-      </Typography>
+      {showTaxNote && (
+        <Typography
+          sx={{
+            color: COLORS.muted,
+            fontSize: {
+              xs: "0.75rem",
+              sm: "0.8rem",
+            },
+            lineHeight: 1.3,
+          }}
+        >
+          MRP incl. of all taxes
+        </Typography>)}
     </Stack>
   );
 }

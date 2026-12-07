@@ -15,6 +15,15 @@ export default function ReportSummaryCards({ summary }: { summary: SalesReportSu
       <ReportStat label="GST included" value={money(summary.gstIncluded)} hint="Part of net revenue" />
       <ReportStat label="Partial refunds" value={money(summary.refundedAmount)} />
       <ReportStat label="Cancelled / returned" value={summary.cancelledOrders} hint="Not in revenue" />
+      <ReportStat label="Taxable value" value={money(summary.taxableValue)} hint="GST orders, before credit notes" />
+      <ReportStat
+        label="Total GST"
+        value={money(summary.totalGst)}
+        hint={`CGST ${money(summary.cgst)} · SGST ${money(summary.sgst)} · IGST ${money(summary.igst)}`}
+      />
+      <ReportStat label="GST reversed" value={money(summary.creditNoteGst)} hint="By credit notes" />
+      <ReportStat label="Shipping charged" value={money(summary.shippingCharged)} />
+      <ReportStat label="Discounts given" value={money(summary.discountGiven)} />
     </Stack>
   );
 }

@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from "react";
 
 import {
@@ -21,6 +20,7 @@ import type {
 import { useUpdateProduct } from "../hooks/useUpdateProduct";
 import { productSchema } from "../validations/productSchema";
 import { deleteCloudinaryProductImage } from "../services/productImageService";
+import { getProductCost } from "../services/productCostService";
 import { DuplicateProductError } from "@/features/admin/products/services/productService";
 import { scrollToTop } from "@/features/admin/utils/scrollToTop";
 
@@ -121,6 +121,23 @@ export default function EditProductDialog({
     }
   }, [product]);
 
+  useEffect(() => {
+    if (!product) return;
+    let cancelled = false;
+
+    getProductCost(product.id)
+      .then((cost) => {
+        if (!cancelled && cost !== null) {
+          setFormData((prev) => ({ ...prev, purchasePrice: cost }));
+        }
+      })
+      .catch((error) => console.error("Could not load cost price:", error));
+
+    return () => {
+      cancelled = true;
+    };
+  }, [product]);
+
   const handleChange = (
     field: keyof ProductFormData,
     value:
@@ -200,23 +217,33 @@ export default function EditProductDialog({
 
     const result = productSchema.safeParse(formData);
 
-    if (!result.success) {
-      const fieldErrors: ProductErrors = {};
+    const fieldErrors: ProductErrors = {};
 
+    if (!result.success) {
       result.error.issues.forEach((issue) => {
-        const field =
-          issue.path[0] as keyof ProductFormData;
+        const field = issue.path[0] as keyof ProductFormData;
 
         if (!fieldErrors[field]) {
           fieldErrors[field] = issue.message;
         }
       });
-
-      setErrors(fieldErrors);
-      showFirstError();
-      return;
     }
 
+    // Cost price is required (needed for stock valuation and reports).
+    const cost = formData.purchasePrice;
+    if (
+      cost === "" ||
+      cost === undefined ||
+      !Number.isFinite(Number(cost)) ||
+      Number(cost) <= 0
+    ) {
+      fieldErrors.purchasePrice = "Enter the cost price (greater than 0).";
+    }
+
+    if (Object.keys(fieldErrors).length > 0) {
+      setErrors(fieldErrors);
+      return;
+    }
     try {
       setErrors({});
       setErrorOpen(false);

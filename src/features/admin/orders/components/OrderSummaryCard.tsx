@@ -1,8 +1,10 @@
 import { Divider, Stack, Typography } from "@mui/material";
-
 import type { Order } from "@/features/orders/types/order";
-
 import OrderSection from "./OrderSection";
+import {
+  displayTaxablePaise,
+  untaxedShippingPaise,
+} from "@/features/tax/utils/taxableValue";
 
 function SummaryRow({
   label,
@@ -88,7 +90,7 @@ export default function OrderSummaryCard({ order }: { order: Order }) {
             <SummaryRow
               muted
               label="Taxable value"
-              value={fromPaise(tax.taxablePaise)}
+              value={fromPaise(displayTaxablePaise(tax))}
             />
 
             {tax.intraState ? (
@@ -105,6 +107,13 @@ export default function OrderSummaryCard({ order }: { order: Order }) {
               label="Total GST"
               value={fromPaise(tax.totalTaxPaise)}
             />
+            {untaxedShippingPaise(tax) > 0 && (
+              <SummaryRow
+                muted
+                label="Shipping (no GST)"
+                value={fromPaise(untaxedShippingPaise(tax))}
+              />
+            )}
           </>
         )}
       </Stack>

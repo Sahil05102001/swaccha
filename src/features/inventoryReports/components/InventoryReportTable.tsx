@@ -36,7 +36,10 @@ export default function InventoryReportTable({ rows, page, onPageChange }: Props
           <TableHead>
             <TableRow>
               <TableCell>Product</TableCell>
+              <TableCell>HSN</TableCell>
               <TableCell>Category</TableCell>
+              <TableCell>Unit</TableCell>
+              <TableCell align="right">GST</TableCell>
               <TableCell align="right">Cost price</TableCell>
               <TableCell align="right">Selling price</TableCell>
               <TableCell align="right">Stock</TableCell>
@@ -59,10 +62,22 @@ export default function InventoryReportTable({ rows, page, onPageChange }: Props
                   </Typography>
                 </TableCell>
 
+                <TableCell sx={{ whiteSpace: "nowrap" }}>{row.hsnCode || "-"}</TableCell>
+
                 <TableCell>{row.category}</TableCell>
 
+                <TableCell>{row.unit || "-"}</TableCell>
+
+                <TableCell align="right">{row.gstRate}%</TableCell>
+
                 <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
-                  {row.purchasePrice > 0 ? money(row.purchasePrice) : "-"}
+                  {row.purchasePrice > 0 ? (
+                    money(row.purchasePrice)
+                  ) : (
+                    <Typography variant="caption" color="warning.main">
+                      Not set
+                    </Typography>
+                  )}
                 </TableCell>
 
                 <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>

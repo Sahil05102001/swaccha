@@ -7,7 +7,7 @@ import {
   Typography,
 } from "@mui/material";
 import Grid from "@mui/material/Grid";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -46,6 +46,9 @@ import {
 } from "@/features/coupons/services/couponService";
 
 import { warmBackend } from "@/lib/backendWarmup";
+
+import { useTaxSettings } from "@/features/tax/hooks/useTax";
+import { estimateGst } from "@/features/tax/utils/estimateTax";
 
 const COLORS = {
   white: "#FFFFFF",
@@ -152,6 +155,25 @@ export default function CheckoutPage() {
   const shipping = shippingQuote.fee;
   const discount = coupon?.discount ?? 0;
   const total = subtotal + shipping - discount;
+
+  const { data: taxSettings } = useTaxSettings();
+
+  const gst = useMemo(() => {
+    if (!taxSettings?.enabled || !selectedAddress) return undefined;
+
+    return estimateGst({
+      lines: cartItems.map((item) => ({
+        grossPaise: Math.round(item.product.price * item.quantity * 100),
+        gstRate: (item.product as { gstRate?: unknown }).gstRate,
+      })),
+      defaultRatePercent: taxSettings.defaultRatePercent,
+      shippingRatePercent: taxSettings.shippingRatePercent,
+      discountPaise: Math.round(discount * 100),
+      shippingPaise: Math.round(shipping * 100),
+      deliveryState: selectedAddress.state ?? "",
+      sellerState: taxSettings.state,
+    });
+  }, [taxSettings, selectedAddress, cartItems, discount, shipping]);
 
   // Pre-select the default address (or the newest one), and keep the
   // selection valid if addresses are added or deleted.
@@ -501,6 +523,7 @@ export default function CheckoutPage() {
                   ? `Delivery fee for about ${shippingQuote.billedKm} km`
                   : undefined
               }
+              gst={gst}
             />
 
             <PlaceOrderButton

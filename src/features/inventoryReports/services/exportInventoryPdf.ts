@@ -28,11 +28,13 @@ export async function exportInventoryReportToPdf(
       ["Low stock products", String(summary.lowStockProducts)],
       ["Out of stock products", String(summary.outOfStockProducts)],
     ],
-    head: ["Product", "Category", "Cost", "Selling", "Stock", "Value at cost", "Value at selling", "Status", "Updated"],
+    head: ["Product", "HSN", "Category", "GST", "Cost", "Selling", "Stock", "Value at cost", "Value at selling", "Status", "Updated"],
     body: rows.map((r) => [
       r.sku ? `${r.productName}\n${r.sku}` : r.productName,
+      r.hsnCode || "-",
       r.category,
-      r.purchasePrice > 0 ? moneyPdf(r.purchasePrice) : "-",
+      `${r.gstRate}%`,
+      r.purchasePrice > 0 ? moneyPdf(r.purchasePrice) : "Not set",
       moneyPdf(r.sellingPrice),
       String(r.stock),
       moneyPdf(r.costValue),
@@ -40,6 +42,6 @@ export async function exportInventoryReportToPdf(
       r.stockStatus,
       dmy(r.lastUpdated),
     ]),
-    rightAlign: [2, 3, 4, 5, 6],
+    rightAlign: [4, 5, 6, 7, 8],
   });
 }
