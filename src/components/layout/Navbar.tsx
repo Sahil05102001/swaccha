@@ -3,12 +3,10 @@ import type {
   KeyboardEvent as ReactKeyboardEvent,
   MouseEvent as ReactMouseEvent,
 } from "react";
-
 import { useProducts } from "@/features/products/hooks/useProducts";
 import type { Product } from "@/features/products/types/product";
 import type { SxProps, Theme } from "@mui/material";
 import { useProfile } from "@/features/profile/hooks/useProfile";
-
 import {
   AppBar,
   Badge,
@@ -29,7 +27,6 @@ import {
   useMediaQuery,
   useTheme,
 } from "@mui/material";
-
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
 import SearchIcon from "@mui/icons-material/Search";
@@ -41,17 +38,14 @@ import AccountCircleOutlinedIcon from "@mui/icons-material/AccountCircleOutlined
 import LogoutOutlinedIcon from "@mui/icons-material/LogoutOutlined";
 import MenuIcon from "@mui/icons-material/Menu";
 import CloseIcon from "@mui/icons-material/Close";
-
 import { signOut } from "firebase/auth";
 import { auth } from "@/firebase/auth";
-
 import { Link, useLocation, useNavigate } from "react-router-dom";
-
 import { useCart } from "@/features/cart/hooks/useCart";
 import { useWishlist } from "@/features/wishlist/hooks/useWishlist";
-
 import { useAuth } from "@/features/auth/AuthContext";
 import AdminPanelSettingsOutlinedIcon from "@mui/icons-material/AdminPanelSettingsOutlined";
+import BrandLogo from "@/components/ui/BrandLogo";
 
 const PRODUCTS_PATH = "/products";
 
@@ -683,6 +677,7 @@ export default function Navbar() {
             <Box
               component={Link}
               to="/"
+              aria-label="Swachha home"
               sx={{
                 display: "flex",
                 alignItems: "center",
@@ -697,7 +692,7 @@ export default function Navbar() {
                 ...focusRing,
               }}
             >
-              SWACHHA
+              <BrandLogo height={{ md: 46, lg: 58 }} />
             </Box>
 
             {/* Links */}
@@ -898,6 +893,7 @@ export default function Navbar() {
             <Box
               component={Link}
               to="/"
+              aria-label="Swachha home"
               sx={{
                 color: CYAN,
                 textDecoration: "none",
@@ -910,7 +906,7 @@ export default function Navbar() {
                 ...focusRing,
               }}
             >
-              SWACHHA
+              <BrandLogo height={38} />
             </Box>
 
             <Box sx={{ flex: 1, minWidth: 0 }} />
@@ -1224,7 +1220,7 @@ export default function Navbar() {
                 letterSpacing: "-0.04em",
               }}
             >
-              SWACHHA
+              <BrandLogo height={32} />
             </Box>
 
             <IconButton

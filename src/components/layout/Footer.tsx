@@ -7,6 +7,7 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
+import BrandLogo from "@/components/ui/BrandLogo";
 
 export default function Footer() {
   return (
@@ -63,6 +64,7 @@ export default function Footer() {
                 component={Link}
                 href="/"
                 underline="none"
+                aria-label="Swachha home"
                 sx={{
                   display: "inline-flex",
                   alignItems: "center",
@@ -92,7 +94,7 @@ export default function Footer() {
                   },
                 }}
               >
-                SWACHHA
+                <BrandLogo lazy height={{ xs: 52, sm: 60, md: 68 }} />
               </Box>
 
               <Typography
