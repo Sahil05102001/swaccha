@@ -23,7 +23,6 @@ import {
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
-import RefreshIcon from "@mui/icons-material/Refresh";
 import SaveIcon from "@mui/icons-material/Save";
 import PageContainer from "@/components/common/PageContainer";
 import PageHeader from "@/components/common/PageHeader";
@@ -103,7 +102,6 @@ export default function AdminCategoryCirclesPage() {
     isLoading,
     isError,
     refetch,
-    isRefetching,
   } = useCategoryCircles();
 
 
@@ -306,16 +304,6 @@ export default function AdminCategoryCirclesPage() {
       <PageHeader
         title="Category Circles"
         subtitle={`${circles.length}/${MAX_CATEGORY_CIRCLES} used. Shown below the hero section.`}
-        action={
-          <Button
-            variant="outlined"
-            startIcon={<RefreshIcon />}
-            onClick={() => void refetch()}
-            disabled={isRefetching}
-          >
-            {isRefetching ? "Refreshing..." : "Refresh"}
-          </Button>
-        }
       />
 
 
@@ -503,7 +491,12 @@ export default function AdminCategoryCirclesPage() {
               ))}
             </Stack>
           ) : isError ? (
-            <Alert severity="error">Failed to load category circles.</Alert>
+            <Alert
+              severity="error"
+              action={<Button color="inherit" size="small" onClick={() => void refetch()}>Retry</Button>}
+            >
+              Failed to load category circles.
+            </Alert>
           ) : circles.length === 0 ? (
             <Typography color="text.secondary" sx={{ py: 3, textAlign: "center" }}>
               No category circles have been added yet.

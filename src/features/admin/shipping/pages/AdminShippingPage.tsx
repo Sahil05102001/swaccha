@@ -14,7 +14,6 @@ import {
   Typography,
 } from "@mui/material";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
-import RefreshIcon from "@mui/icons-material/Refresh";
 
 import PageContainer from "@/components/common/PageContainer";
 import PageHeader from "@/components/common/PageHeader";
@@ -32,6 +31,7 @@ import {
   type ShippingSettings,
 } from "@/features/shipping/utils/shipping";
 
+
 interface FormState {
   enabled: boolean;
   mode: "flat" | "distance";
@@ -42,6 +42,7 @@ interface FormState {
   smallCartFee: string;
   distanceMultiplier: string;
 }
+
 
 const toForm = (s: ShippingSettings): FormState => ({
   enabled: s.enabled,
@@ -54,6 +55,7 @@ const toForm = (s: ShippingSettings): FormState => ({
   distanceMultiplier: String(s.distanceMultiplier),
 });
 
+
 const toSettings = (f: FormState): ShippingSettings => ({
   enabled: f.enabled,
   mode: f.mode,
@@ -65,8 +67,10 @@ const toSettings = (f: FormState): ShippingSettings => ({
   distanceMultiplier: Number(f.distanceMultiplier),
 });
 
+
 // An empty field counts as invalid, not as 0.
 const num = (value: string) => (value.trim() === "" ? NaN : Number(value));
+
 
 /** Returns why the form can't be saved, or null when it is fine. */
 function validate(f: FormState): string | null {
@@ -79,11 +83,14 @@ function validate(f: FormState): string | null {
       return "The distance multiplier must be greater than 0.";
     }
 
+
     let previous = 0;
+
 
     for (let i = 0; i < f.slabs.length; i++) {
       const upTo = num(f.slabs[i].upToKm);
       const fee = num(f.slabs[i].fee);
+
 
       if (!(upTo > previous)) {
         return i === 0
@@ -91,13 +98,16 @@ function validate(f: FormState): string | null {
           : `Slab ${i + 1} must go further than slab ${i}. Keep slabs in order, shortest distance first.`;
       }
 
+
       if (!(fee >= 0)) {
         return `Enter a fee of 0 or more for slab ${i + 1}.`;
       }
 
+
       previous = upTo;
     }
   }
+
 
   const optional: [string, string][] = [
     ["Free delivery amount", f.freeAbove],
@@ -105,25 +115,31 @@ function validate(f: FormState): string | null {
     ["Small cart extra fee", f.smallCartFee],
   ];
 
+
   for (const [label, value] of optional) {
     if (value.trim() !== "" && !(Number(value) >= 0)) {
       return `${label} must be a number of 0 or more.`;
     }
   }
 
+
   return null;
 }
+
 
 function ShippingForm({ initial }: { initial: ShippingSettings }) {
   const { showSnackbar } = useSnackbar();
   const save = useSaveShippingSettings();
 
+
   const [form, setForm] = useState<FormState>(toForm(initial));
   const [testKm, setTestKm] = useState("4");
   const [testCart, setTestCart] = useState("300");
 
+
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
     setForm((prev) => ({ ...prev, [key]: value }));
+
 
   const setSlab = (i: number, key: "upToKm" | "fee", value: string) =>
     setForm((prev) => ({
@@ -131,22 +147,28 @@ function ShippingForm({ initial }: { initial: ShippingSettings }) {
       slabs: prev.slabs.map((s, idx) => (idx === i ? { ...s, [key]: value } : s)),
     }));
 
+
   const problem = validate(form);
   const dirty = JSON.stringify(form) !== JSON.stringify(toForm(initial));
   const settings = toSettings(form);
 
+
   const testValid = num(testKm) >= 0 && num(testCart) >= 0;
+
 
   const multiplier =
     settings.distanceMultiplier > 0 ? settings.distanceMultiplier : 1;
+
 
   const result =
     !problem && testValid
       ? calculateShipping(settings, Number(testCart), Number(testKm) / multiplier)
       : null;
 
+
   const submit = () => {
     const toSave = toSettings(form);
+
 
     save.mutate(toSave, {
       onSuccess: () => {
@@ -159,6 +181,7 @@ function ShippingForm({ initial }: { initial: ShippingSettings }) {
         showSnackbar(e instanceof Error ? e.message : "Could not save.", "error"),
     });
   };
+
 
   return (
     <Grid container spacing={3}>
@@ -180,6 +203,7 @@ function ShippingForm({ initial }: { initial: ShippingSettings }) {
               }
             />
 
+
             <AdminSelect
               label="Pricing"
               value={form.mode}
@@ -188,6 +212,7 @@ function ShippingForm({ initial }: { initial: ShippingSettings }) {
               <MenuItem value="flat">Same fee for every order</MenuItem>
               <MenuItem value="distance">Based on distance</MenuItem>
             </AdminSelect>
+
 
             {form.mode === "flat" ? (
               <TextField
@@ -199,6 +224,7 @@ function ShippingForm({ initial }: { initial: ShippingSettings }) {
             ) : (
               <Stack spacing={1.5}>
                 <Typography variant="subtitle2">Distance slabs</Typography>
+
 
                 {form.slabs.map((s, i) => (
                   <Stack
@@ -236,6 +262,7 @@ function ShippingForm({ initial }: { initial: ShippingSettings }) {
                   </Stack>
                 ))}
 
+
                 <Button
                   size="small"
                   variant="outlined"
@@ -248,9 +275,11 @@ function ShippingForm({ initial }: { initial: ShippingSettings }) {
                   Add slab
                 </Button>
 
+
                 <Typography variant="caption" color="text.secondary">
                   Distances beyond the last slab use the last slab's fee.
                 </Typography>
+
 
                 <TextField
                   label="Distance multiplier"
@@ -262,6 +291,7 @@ function ShippingForm({ initial }: { initial: ShippingSettings }) {
               </Stack>
             )}
 
+
             <TextField
               label="Free delivery on orders of (₹)"
               type="number"
@@ -269,6 +299,7 @@ function ShippingForm({ initial }: { initial: ShippingSettings }) {
               onChange={(e) => set("freeAbove", e.target.value)}
               helperText="0 = never free"
             />
+
 
             <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
               <TextField
@@ -288,7 +319,9 @@ function ShippingForm({ initial }: { initial: ShippingSettings }) {
               />
             </Stack>
 
+
             {problem && dirty && <Alert severity="warning">{problem}</Alert>}
+
 
             <Stack direction="row" spacing={1.5}>
               <Button
@@ -298,6 +331,7 @@ function ShippingForm({ initial }: { initial: ShippingSettings }) {
               >
                 {save.isPending ? "Saving..." : "Save settings"}
               </Button>
+
 
               <Button
                 variant="outlined"
@@ -310,6 +344,7 @@ function ShippingForm({ initial }: { initial: ShippingSettings }) {
           </Stack>
         </SectionCard>
       </Grid>
+
 
       <Grid size={{ xs: 12, md: 5 }}>
         <SectionCard
@@ -332,6 +367,7 @@ function ShippingForm({ initial }: { initial: ShippingSettings }) {
               onChange={(e) => setTestCart(e.target.value)}
             />
 
+
             <Typography sx={{ fontWeight: 700 }}>
               {result
                 ? result.fee === 0
@@ -346,33 +382,18 @@ function ShippingForm({ initial }: { initial: ShippingSettings }) {
   );
 }
 
+
 export default function AdminShippingPage() {
-  const { data, isLoading, isError, refetch, isRefetching } = useShippingSettings();
+  const { data, isLoading, isError, refetch } = useShippingSettings();
 
-  // Bumping this key rebuilds the form from the saved settings.
-  const [formKey, setFormKey] = useState(0);
-
-  const handleRefresh = async () => {
-    await refetch();
-    setFormKey((key) => key + 1);
-  };
 
   return (
     <PageContainer>
       <PageHeader
         title="Shipping"
         subtitle="Control delivery charges. They apply to new orders only."
-        action={
-          <Button
-            variant="outlined"
-            startIcon={<RefreshIcon />}
-            onClick={() => void handleRefresh()}
-            disabled={isRefetching}
-          >
-            {isRefetching ? "Refreshing..." : "Refresh"}
-          </Button>
-        }
       />
+
 
       {isLoading ? (
         <Grid container spacing={3}>
@@ -384,9 +405,14 @@ export default function AdminShippingPage() {
           </Grid>
         </Grid>
       ) : isError || !data ? (
-        <Alert severity="error">Failed to load shipping settings.</Alert>
+        <Alert
+          severity="error"
+          action={<Button color="inherit" size="small" onClick={() => void refetch()}>Retry</Button>}
+        >
+          Failed to load shipping settings.
+        </Alert>
       ) : (
-        <ShippingForm key={formKey} initial={data} />
+        <ShippingForm initial={data} />
       )}
     </PageContainer>
   );

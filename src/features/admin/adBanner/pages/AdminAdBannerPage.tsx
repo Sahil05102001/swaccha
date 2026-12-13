@@ -1,5 +1,4 @@
 import { useState } from "react";
-
 import {
   Alert,
   Box,
@@ -11,8 +10,6 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import RefreshIcon from "@mui/icons-material/Refresh";
-
 import PageContainer from "@/components/common/PageContainer";
 import PageHeader from "@/components/common/PageHeader";
 import SectionCard from "@/components/common/SectionCard";
@@ -20,7 +17,6 @@ import { useSnackbar } from "@/contexts/SnackbarContext";
 import DeferredImageField from "@/features/admin/components/DeferredImageField";
 import { checkImageFile, type ImageSpec } from "@/features/admin/utils/imageAdvice";
 import { scrollToTop } from "@/features/admin/utils/scrollToTop";
-
 import { useAdBanner, useSaveAdBanner } from "../hooks/useAdBanner";
 import type { SaveAdBannerInput } from "../services/adBannerService";
 import type { AdBanner } from "../types/adBanner";
@@ -213,7 +209,7 @@ function AdBannerForm({ banner, saving, onSave, onDiscard }: AdBannerFormProps) 
 export default function AdminAdBannerPage() {
   const { showSnackbar } = useSnackbar();
 
-  const { data: banner, isLoading, isError, refetch, isRefetching } = useAdBanner();
+  const { data: banner, isLoading, isError, refetch } = useAdBanner();
   const saveMutation = useSaveAdBanner();
 
   // Changing the key gives the form a fresh start (after save or discard).
@@ -245,16 +241,6 @@ export default function AdminAdBannerPage() {
       <PageHeader
         title="Ad Banner"
         subtitle="The advertisement banner shown on the homepage, with a desktop and a mobile image."
-        action={
-          <Button
-            variant="outlined"
-            startIcon={<RefreshIcon />}
-            onClick={() => void refetch()}
-            disabled={isRefetching}
-          >
-            {isRefetching ? "Refreshing..." : "Refresh"}
-          </Button>
-        }
       />
 
       {isLoading ? (
@@ -263,7 +249,12 @@ export default function AdminAdBannerPage() {
           <Skeleton variant="rounded" height={220} />
         </Stack>
       ) : isError ? (
-        <Alert severity="error">Failed to load the ad banner.</Alert>
+        <Alert
+          severity="error"
+          action={<Button color="inherit" size="small" onClick={() => void refetch()}>Retry</Button>}
+        >
+          Failed to load the ad banner.
+        </Alert>
       ) : (
         <AdBannerForm
           key={formKey}

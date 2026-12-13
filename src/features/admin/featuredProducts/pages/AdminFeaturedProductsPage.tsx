@@ -20,7 +20,6 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import RefreshIcon from "@mui/icons-material/Refresh";
 import SearchIcon from "@mui/icons-material/Search";
 
 import PageContainer from "@/components/common/PageContainer";
@@ -35,29 +34,37 @@ import {
 } from "@/features/products/hooks/useProducts";
 import type { Product } from "@/features/products/types/product";
 
+
 const MAX_FEATURED = 5;
 const PAGE_SIZE = 10;
+
 
 export default function AdminFeaturedProductsPage() {
   const { showSnackbar } = useSnackbar();
 
-  const { data: products = [], isLoading, isError, refetch, isRefetching } = useProducts();
+
+  const { data: products = [], isLoading, isError, refetch } = useProducts();
   const updateMutation = useUpdateProductFeatured();
+
 
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"all" | "featured">("all");
   const [page, setPage] = useState(0);
 
+
   const featuredCount = products.filter((product) => product.isFeatured).length;
   const limitReached = featuredCount >= MAX_FEATURED;
 
+
   const rows = useMemo(() => {
     const term = search.trim().toLowerCase();
+
 
     return products
       .filter((product) => {
         if (filter === "featured" && !product.isFeatured) return false;
         if (!term) return true;
+
 
         return (
           product.name.toLowerCase().includes(term) ||
@@ -67,27 +74,33 @@ export default function AdminFeaturedProductsPage() {
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [products, search, filter]);
 
+
   useEffect(() => {
     setPage(0);
   }, [search, filter]);
+
 
   const lastPage = Math.max(0, Math.ceil(rows.length / PAGE_SIZE) - 1);
   const currentPage = Math.min(page, lastPage);
   const visible = rows.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
 
+
   const handleToggle = async (product: Product) => {
     const shouldFeature = !product.isFeatured;
+
 
     if (shouldFeature && limitReached) {
       showSnackbar("You can only have 5 featured products.", "error");
       return;
     }
 
+
     try {
       await updateMutation.mutateAsync({
         id: product.id,
         isFeatured: shouldFeature,
       });
+
 
       showSnackbar(
         shouldFeature ? "Added to featured products." : "Removed from featured products.",
@@ -98,22 +111,14 @@ export default function AdminFeaturedProductsPage() {
     }
   };
 
+
   return (
     <PageContainer>
       <PageHeader
         title="Featured Products"
         subtitle="Choose up to 5 products for the New Arrivals section on the homepage. They get the New tag there."
-        action={
-          <Button
-            variant="outlined"
-            startIcon={<RefreshIcon />}
-            onClick={() => void refetch()}
-            disabled={isRefetching}
-          >
-            {isRefetching ? "Refreshing..." : "Refresh"}
-          </Button>
-        }
       />
+
 
       <Stack spacing={3}>
         <SectionCard
@@ -142,6 +147,7 @@ export default function AdminFeaturedProductsPage() {
               }}
             />
 
+
             <AdminSelect
               size="small"
               label="Show"
@@ -155,9 +161,15 @@ export default function AdminFeaturedProductsPage() {
           </Stack>
         </SectionCard>
 
+
         <SectionCard>
           {isError ? (
-            <Alert severity="error">Failed to load products.</Alert>
+            <Alert
+              severity="error"
+              action={<Button color="inherit" size="small" onClick={() => void refetch()}>Retry</Button>}
+            >
+              Failed to load products.
+            </Alert>
           ) : (
             <TableContainer>
               <Table size="small">
@@ -172,6 +184,7 @@ export default function AdminFeaturedProductsPage() {
                     <TableCell>Status</TableCell>
                   </TableRow>
                 </TableHead>
+
 
                 <TableBody>
                   {isLoading ? (
@@ -203,6 +216,7 @@ export default function AdminFeaturedProductsPage() {
                       const disabled =
                         updateMutation.isPending || (!checked && limitReached);
 
+
                       return (
                         <TableRow key={product.id}>
                           <TableCell padding="checkbox">
@@ -216,6 +230,7 @@ export default function AdminFeaturedProductsPage() {
                             />
                           </TableCell>
 
+
                           <TableCell>
                             <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
                               <ProductThumb src={product.images?.[0]} alt={product.name} />
@@ -225,13 +240,16 @@ export default function AdminFeaturedProductsPage() {
                             </Stack>
                           </TableCell>
 
+
                           <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>
                             {product.category}
                           </TableCell>
 
+
                           <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
                             ₹{product.price}
                           </TableCell>
+
 
                           <TableCell>
                             <Stack direction="row" spacing={0.5} sx={{ flexWrap: "wrap", rowGap: 0.5 }}>
@@ -251,6 +269,7 @@ export default function AdminFeaturedProductsPage() {
               </Table>
             </TableContainer>
           )}
+
 
           {rows.length > PAGE_SIZE && (
             <TablePagination

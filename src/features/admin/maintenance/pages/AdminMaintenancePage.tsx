@@ -35,6 +35,7 @@ import {
   localInputToIso,
 } from "@/features/maintenance/utils/time";
 
+
 const PRESETS = [
   {
     label: "Scheduled update",
@@ -62,6 +63,7 @@ const PRESETS = [
   },
 ];
 
+
 interface FormState {
   title: string;
   reason: string;
@@ -72,6 +74,7 @@ interface FormState {
   contactPhone: string;
   whatsapp: string;
 }
+
 
 const toForm = (s: MaintenanceSettings): FormState => ({
   title: s.title,
@@ -84,25 +87,31 @@ const toForm = (s: MaintenanceSettings): FormState => ({
   whatsapp: s.whatsapp,
 });
 
+
 function scrollTop() {
   window.scrollTo({ top: 0 });
   document.querySelector("main")?.scrollTo({ top: 0 });
 }
 
+
 function MaintenanceForm({ settings }: { settings: MaintenanceSettings }) {
   const { showSnackbar } = useSnackbar();
   const { mutateAsync: save, isPending } = useSaveMaintenance();
+
 
   const saved = toForm(settings);
   const [form, setForm] = useState<FormState>(saved);
   const [confirm, setConfirm] = useState<"on" | "off" | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
 
+
   const dirty = JSON.stringify(form) !== JSON.stringify(saved);
   const on = settings.enabled;
 
+
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
+
 
   const build = (enabled: boolean): MaintenanceSettings => ({
     ...settings,
@@ -116,6 +125,7 @@ function MaintenanceForm({ settings }: { settings: MaintenanceSettings }) {
     contactPhone: form.contactPhone.trim(),
     whatsapp: form.whatsapp.trim(),
   });
+
 
   const problem = (enabled: boolean): string | null => {
     if (!form.title.trim()) return "Enter a title for the maintenance page.";
@@ -132,12 +142,14 @@ function MaintenanceForm({ settings }: { settings: MaintenanceSettings }) {
     return null;
   };
 
+
   const persist = async (enabled: boolean, message: string) => {
     const issue = problem(enabled);
     if (issue) {
       showSnackbar(issue, "warning");
       return;
     }
+
 
     try {
       await save(build(enabled));
@@ -147,6 +159,7 @@ function MaintenanceForm({ settings }: { settings: MaintenanceSettings }) {
       showSnackbar("Could not save. Please try again.", "error");
     }
   };
+
 
   const confirmToggle = async () => {
     const turnOn = confirm === "on";
@@ -159,7 +172,9 @@ function MaintenanceForm({ settings }: { settings: MaintenanceSettings }) {
     );
   };
 
+
   const preview: MaintenanceSettings = { ...build(true) };
+
 
   return (
     <Stack spacing={3}>
@@ -188,6 +203,7 @@ function MaintenanceForm({ settings }: { settings: MaintenanceSettings }) {
             </Typography>
           </Box>
 
+
           <Button
             variant="contained"
             color={on ? "primary" : "error"}
@@ -198,6 +214,7 @@ function MaintenanceForm({ settings }: { settings: MaintenanceSettings }) {
           </Button>
         </Stack>
       </SectionCard>
+
 
       <SectionCard
         title="What customers will see"
@@ -224,6 +241,7 @@ function MaintenanceForm({ settings }: { settings: MaintenanceSettings }) {
             </Stack>
           </Box>
 
+
           <TextField
             label="Title"
             value={form.title}
@@ -231,6 +249,7 @@ function MaintenanceForm({ settings }: { settings: MaintenanceSettings }) {
             fullWidth
             slotProps={{ htmlInput: { maxLength: 80 } }}
           />
+
 
           <TextField
             label="Reason (shown to customers)"
@@ -243,6 +262,7 @@ function MaintenanceForm({ settings }: { settings: MaintenanceSettings }) {
             slotProps={{ htmlInput: { maxLength: 600 } }}
           />
 
+
           <TextField
             label="Expected back at (optional)"
             type="datetime-local"
@@ -252,6 +272,7 @@ function MaintenanceForm({ settings }: { settings: MaintenanceSettings }) {
             slotProps={{ inputLabel: { shrink: true } }}
             sx={{ maxWidth: 320 }}
           />
+
 
           <FormControlLabel
             control={
@@ -264,6 +285,7 @@ function MaintenanceForm({ settings }: { settings: MaintenanceSettings }) {
             label="Show a live countdown to that time"
           />
 
+
           <FormControlLabel
             control={
               <Switch
@@ -273,6 +295,7 @@ function MaintenanceForm({ settings }: { settings: MaintenanceSettings }) {
             }
             label="Show contact buttons so customers can reach you"
           />
+
 
           {form.showContact && (
             <Stack direction={{ xs: "column", md: "row" }} spacing={2}>
@@ -298,6 +321,7 @@ function MaintenanceForm({ settings }: { settings: MaintenanceSettings }) {
             </Stack>
           )}
 
+
           <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 1, flexWrap: "wrap" }}>
             <Button color="inherit" onClick={() => setPreviewOpen(true)}>
               Preview page
@@ -320,11 +344,13 @@ function MaintenanceForm({ settings }: { settings: MaintenanceSettings }) {
         </Stack>
       </SectionCard>
 
+
       <Alert severity="info">
         While maintenance mode is ON, you can still use the whole store and the
         admin panel. Customers who already have the store open are switched to
         the maintenance page within about 2 minutes, or sooner if they reload.
       </Alert>
+
 
       {/* Confirm */}
       <Dialog
@@ -358,6 +384,7 @@ function MaintenanceForm({ settings }: { settings: MaintenanceSettings }) {
         </DialogActions>
       </Dialog>
 
+
       {/* Preview */}
       <Dialog
         open={previewOpen}
@@ -390,26 +417,18 @@ function MaintenanceForm({ settings }: { settings: MaintenanceSettings }) {
   );
 }
 
+
 export default function AdminMaintenancePage() {
-  const { data: settings, isLoading, isError, refetch, isFetching } =
-    useMaintenance();
+  const { data: settings, isLoading, isError, refetch } = useMaintenance();
+
 
   return (
     <PageContainer>
       <PageHeader
         title="Maintenance Mode"
         subtitle="Close the store to customers while you make changes."
-        action={
-          <Button
-            variant="outlined"
-            color="inherit"
-            disabled={isFetching}
-            onClick={() => void refetch()}
-          >
-            {isFetching ? "Refreshing…" : "Refresh"}
-          </Button>
-        }
       />
+
 
       {isLoading ? (
         <Stack spacing={2} role="status" aria-label="Loading maintenance settings">
@@ -417,7 +436,12 @@ export default function AdminMaintenancePage() {
           <Skeleton variant="rounded" height={420} />
         </Stack>
       ) : isError || !settings ? (
-        <Alert severity="error">Failed to load. Please refresh the page.</Alert>
+        <Alert
+          severity="error"
+          action={<Button color="inherit" size="small" onClick={() => void refetch()}>Retry</Button>}
+        >
+          Failed to load. Please try again.
+        </Alert>
       ) : (
         <MaintenanceForm
           key={settings.updatedAt?.getTime() ?? 0}

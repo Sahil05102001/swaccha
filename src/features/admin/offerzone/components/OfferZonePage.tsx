@@ -18,7 +18,6 @@ import {
   Typography,
 } from "@mui/material";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
-import RefreshIcon from "@mui/icons-material/Refresh";
 import SearchIcon from "@mui/icons-material/Search";
 
 import PageContainer from "@/components/common/PageContainer";
@@ -49,7 +48,9 @@ import type {
   OfferZoneProduct,
 } from "../types/offerZone";
 
+
 const PRODUCTS_PER_PAGE = 10;
+
 
 const DEFAULT_SETTINGS: GlobalProductStickerSettings = {
   promotionalSticker: DEFAULT_GLOBAL_PROMOTIONAL_STICKER,
@@ -57,7 +58,9 @@ const DEFAULT_SETTINGS: GlobalProductStickerSettings = {
   globalBadge: DEFAULT_GLOBAL_BADGE,
 };
 
+
 const pad3 = (texts: string[]) => [0, 1, 2].map((index) => texts[index] ?? "");
+
 
 /** Same shape on both sides, so "unsaved changes" is judged fairly. */
 function normalize(settings: GlobalProductStickerSettings) {
@@ -75,34 +78,43 @@ function normalize(settings: GlobalProductStickerSettings) {
   };
 }
 
+
 export default function OfferZonePage() {
   const { showSnackbar } = useSnackbar();
+
 
   const productsQuery = useProducts();
   const offerQuery = useOfferZoneProducts();
   const settingsQuery = useGlobalProductStickerSettings();
+
 
   const addOfferZoneProduct = useAddOfferZoneProduct();
   const updateOfferZoneProduct = useUpdateOfferZoneProduct();
   const deleteOfferZoneProduct = useDeleteOfferZoneProduct();
   const saveGlobalSettings = useSaveGlobalProductStickerSettings();
 
+
   const products = productsQuery.data ?? [];
   const offerZoneProducts = offerQuery.data ?? [];
   const savedSettings = settingsQuery.data ?? null;
+
 
   const [globalSettings, setGlobalSettings] =
     useState<GlobalProductStickerSettings>(DEFAULT_SETTINGS);
   const [settingsInitialized, setSettingsInitialized] = useState(false);
 
+
   const [selectedProductId, setSelectedProductId] = useState("");
+
 
   const [overrideProductId, setOverrideProductId] = useState("");
   const [overrideEnabled, setOverrideEnabled] = useState(true);
   const [overrideText, setOverrideText] = useState("");
 
+
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
+
 
   useEffect(() => {
     if (savedSettings && !settingsInitialized) {
@@ -111,20 +123,21 @@ export default function OfferZonePage() {
     }
   }, [savedSettings, settingsInitialized]);
 
+
   const isLoading =
     productsQuery.isLoading || offerQuery.isLoading || settingsQuery.isLoading;
 
-  const isRefreshing =
-    productsQuery.isRefetching || offerQuery.isRefetching || settingsQuery.isRefetching;
 
   const dirty =
     JSON.stringify(normalize(globalSettings)) !==
     JSON.stringify(normalize(savedSettings ?? DEFAULT_SETTINGS));
 
+
   const offerZoneProductMap = useMemo(
     () => new Map(offerZoneProducts.map((item) => [item.productId, item])),
     [offerZoneProducts],
   );
+
 
   const availableProducts = useMemo(
     () =>
@@ -134,13 +147,16 @@ export default function OfferZonePage() {
     [products, offerZoneProductMap],
   );
 
+
   const productById = useMemo(
     () => new Map(products.map((product) => [product.id, product])),
     [products],
   );
 
+
   const rows = useMemo(() => {
     const term = search.trim().toLowerCase();
+
 
     return offerZoneProducts.filter((item) => {
       const product = productById.get(item.productId);
@@ -149,9 +165,11 @@ export default function OfferZonePage() {
     });
   }, [offerZoneProducts, productById, search]);
 
+
   useEffect(() => {
     setPage(0);
   }, [search]);
+
 
   const lastPage = Math.max(0, Math.ceil(rows.length / PRODUCTS_PER_PAGE) - 1);
   const currentPage = Math.min(page, lastPage);
@@ -160,7 +178,9 @@ export default function OfferZonePage() {
     (currentPage + 1) * PRODUCTS_PER_PAGE,
   );
 
+
   const atLimit = offerZoneProducts.length >= MAX_OFFER_ZONE_PRODUCTS;
+
 
   const setRotatingText = (index: number, value: string) =>
     setGlobalSettings((current) => ({
@@ -173,21 +193,25 @@ export default function OfferZonePage() {
       },
     }));
 
+
   const handleSaveGlobalSettings = async () => {
     const promotionalText = globalSettings.promotionalSticker.text.trim();
     const rotatingTexts = globalSettings.rotatingSticker.texts
       .map((text) => text.trim())
       .filter(Boolean);
 
+
     if (globalSettings.promotionalSticker.isEnabled && !promotionalText) {
       showSnackbar("Enter the promotional sticker text, or switch it off.", "error");
       return;
     }
 
+
     if (globalSettings.rotatingSticker.isEnabled && rotatingTexts.length === 0) {
       showSnackbar("Add at least one rotating text, or switch it off.", "error");
       return;
     }
+
 
     const toSave: GlobalProductStickerSettings = {
       promotionalSticker: {
@@ -201,6 +225,7 @@ export default function OfferZonePage() {
       globalBadge: { text: (globalSettings.globalBadge?.text ?? "").trim() },
     };
 
+
     try {
       await saveGlobalSettings.mutateAsync(toSave);
       setGlobalSettings(toSave);
@@ -213,8 +238,10 @@ export default function OfferZonePage() {
     }
   };
 
+
   const handleAddProduct = async () => {
     if (!selectedProductId) return;
+
 
     if (atLimit) {
       showSnackbar(
@@ -224,11 +251,13 @@ export default function OfferZonePage() {
       return;
     }
 
+
     try {
       await addOfferZoneProduct.mutateAsync({
         productId: selectedProductId,
         promotionalSticker: { isEnabled: true, text: "ADD 3, PAY FOR 2" },
       });
+
 
       setSelectedProductId("");
       setSearch("");
@@ -243,11 +272,14 @@ export default function OfferZonePage() {
     }
   };
 
+
   const handleRemoveProduct = async (item: OfferZoneProduct) => {
     try {
       await deleteOfferZoneProduct.mutateAsync(item.id);
 
+
       if (overrideProductId === item.productId) setOverrideProductId("");
+
 
       showSnackbar("Product removed from Offer Zone.", "success");
     } catch (error) {
@@ -258,16 +290,20 @@ export default function OfferZonePage() {
     }
   };
 
+
   const handleEditOverride = (item: OfferZoneProduct) => {
     setOverrideProductId(item.productId);
     setOverrideEnabled(item.promotionalSticker.isEnabled);
     setOverrideText(item.promotionalSticker.text);
   };
 
+
   const handleSaveOverride = async (item: OfferZoneProduct) => {
     const text = overrideText.trim();
 
+
     if (overrideEnabled && !text) return;
+
 
     try {
       await updateOfferZoneProduct.mutateAsync({
@@ -277,6 +313,7 @@ export default function OfferZonePage() {
           promotionalSticker: { isEnabled: overrideEnabled, text },
         },
       });
+
 
       setOverrideProductId("");
       showSnackbar("Product sticker updated.", "success");
@@ -288,26 +325,14 @@ export default function OfferZonePage() {
     }
   };
 
+
   return (
     <PageContainer>
       <PageHeader
         title="Offer Zone"
         subtitle="Manage the global product stickers and the products in the Offer Zone, each with its own promotional sticker."
-        action={
-          <Button
-            variant="outlined"
-            startIcon={<RefreshIcon />}
-            onClick={() => {
-              void productsQuery.refetch();
-              void offerQuery.refetch();
-              void settingsQuery.refetch();
-            }}
-            disabled={isRefreshing}
-          >
-            {isRefreshing ? "Refreshing..." : "Refresh"}
-          </Button>
-        }
       />
+
 
       {isLoading ? (
         <Stack spacing={3}>
@@ -348,6 +373,7 @@ export default function OfferZonePage() {
                 </Typography>
               </Box>
 
+
               <FormControlLabel
                 control={
                   <Switch
@@ -366,6 +392,7 @@ export default function OfferZonePage() {
                 label="Enable promotional sticker"
               />
 
+
               <TextField
                 label="Promotional sticker text"
                 value={globalSettings.promotionalSticker.text}
@@ -382,7 +409,9 @@ export default function OfferZonePage() {
                 disabled={!globalSettings.promotionalSticker.isEnabled}
               />
 
+
               <Divider />
+
 
               <Box>
                 <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
@@ -393,6 +422,7 @@ export default function OfferZonePage() {
                   Offer Zone products. Empty texts are skipped.
                 </Typography>
               </Box>
+
 
               <FormControlLabel
                 control={
@@ -411,6 +441,7 @@ export default function OfferZonePage() {
                 }
                 label="Enable rotating sticker"
               />
+
 
               <Box
                 sx={{
@@ -431,12 +462,14 @@ export default function OfferZonePage() {
                 ))}
               </Box>
 
+
               <TextField
                 label="Rotation interval (seconds)"
                 type="number"
                 value={globalSettings.rotatingSticker.intervalSeconds}
                 onChange={(event) => {
                   const value = Math.max(1, Number(event.target.value) || 1);
+
 
                   setGlobalSettings((current) => ({
                     ...current,
@@ -451,7 +484,9 @@ export default function OfferZonePage() {
                 sx={{ maxWidth: 280 }}
               />
 
+
               <Divider />
+
 
               <Box>
                 <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
@@ -464,6 +499,7 @@ export default function OfferZonePage() {
                   nothing.
                 </Typography>
               </Box>
+
 
               <TextField
                 label="Global badge text"
@@ -480,6 +516,7 @@ export default function OfferZonePage() {
               />
             </Stack>
           </SectionCard>
+
 
           <SectionCard
             title="Add products to Offer Zone"
@@ -502,6 +539,7 @@ export default function OfferZonePage() {
                   disabled={addOfferZoneProduct.isPending}
                 />
 
+
                 <Button
                   variant="contained"
                   onClick={() => void handleAddProduct()}
@@ -513,6 +551,7 @@ export default function OfferZonePage() {
               </Stack>
             )}
           </SectionCard>
+
 
           <SectionCard
             title="Offer Zone products"
@@ -537,6 +576,7 @@ export default function OfferZonePage() {
                 />
               )}
 
+
               {rows.length === 0 ? (
                 <Typography color="text.secondary" sx={{ py: 3, textAlign: "center" }}>
                   {offerZoneProducts.length === 0
@@ -548,6 +588,7 @@ export default function OfferZonePage() {
                   {visible.map((item) => {
                     const product = productById.get(item.productId);
                     const isEditing = overrideProductId === item.productId;
+
 
                     return (
                       <Card key={item.id} variant="outlined" sx={{ p: 1.5 }}>
@@ -563,16 +604,19 @@ export default function OfferZonePage() {
                               size={56}
                             />
 
+
                             <Box sx={{ flex: 1, minWidth: 160 }}>
                               <Typography sx={{ fontWeight: 700 }}>
                                 {product?.name ?? "Product not found"}
                               </Typography>
+
 
                               {product && (
                                 <Typography variant="body2" color="text.secondary">
                                   ₹{product.price}
                                 </Typography>
                               )}
+
 
                               <Stack direction="row" spacing={1} sx={{ mt: 0.5, flexWrap: "wrap", rowGap: 0.5 }}>
                                 <Chip
@@ -586,6 +630,7 @@ export default function OfferZonePage() {
                                   }
                                 />
 
+
                                 {product && !product.isActive && (
                                   <Chip
                                     size="small"
@@ -596,6 +641,7 @@ export default function OfferZonePage() {
                                 )}
                               </Stack>
                             </Box>
+
 
                             <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
                               {product && (
@@ -608,6 +654,7 @@ export default function OfferZonePage() {
                                 </Button>
                               )}
 
+
                               <IconButton
                                 color="error"
                                 onClick={() => void handleRemoveProduct(item)}
@@ -619,9 +666,11 @@ export default function OfferZonePage() {
                             </Stack>
                           </Stack>
 
+
                           {isEditing && (
                             <Stack spacing={2}>
                               <Divider />
+
 
                               <FormControlLabel
                                 control={
@@ -633,6 +682,7 @@ export default function OfferZonePage() {
                                 label="Show a promotional sticker on this product"
                               />
 
+
                               <TextField
                                 label="Sticker text"
                                 value={overrideText}
@@ -640,6 +690,7 @@ export default function OfferZonePage() {
                                 fullWidth
                                 disabled={!overrideEnabled}
                               />
+
 
                               <Stack direction="row" spacing={1}>
                                 <Button
@@ -652,6 +703,7 @@ export default function OfferZonePage() {
                                 >
                                   {updateOfferZoneProduct.isPending ? "Saving..." : "Save sticker"}
                                 </Button>
+
 
                                 <Button
                                   variant="outlined"
@@ -669,6 +721,7 @@ export default function OfferZonePage() {
                   })}
                 </Stack>
               )}
+
 
               {rows.length > PRODUCTS_PER_PAGE && (
                 <TablePagination

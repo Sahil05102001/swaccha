@@ -19,7 +19,6 @@ import AddIcon from "@mui/icons-material/Add";
 import CloseIcon from "@mui/icons-material/Close";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
-import RefreshIcon from "@mui/icons-material/Refresh";
 import VideoLibraryOutlinedIcon from "@mui/icons-material/VideoLibraryOutlined";
 
 import PageContainer from "@/components/common/PageContainer";
@@ -37,21 +36,27 @@ import type { VideoCard, VideoCardFormData } from "../types/video";
 import { getYouTubeId, youtubeThumb } from "../utils/youtube";
 import { scrollToTop } from "src/features/admin/utils/scrollToTop"
 
+
 export default function AdminVideosPage() {
   const { showSnackbar } = useSnackbar();
 
-  const { data: videos = [], isLoading, refetch, isRefetching } = useVideos();
+
+  const { data: videos = [], isLoading } = useVideos();
+
 
   const addMutation = useAddVideo();
   const updateMutation = useUpdateVideo();
   const deleteMutation = useDeleteVideo();
 
+
   const [formOpen, setFormOpen] = useState(false);
   const [editingVideo, setEditingVideo] = useState<VideoCard | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<VideoCard | null>(null);
 
+
   const activeVideos = videos.filter((video) => video.isActive).length;
   const formLoading = addMutation.isPending || updateMutation.isPending;
+
 
   const handleAdd = () => {
     if (videos.length >= 5) return;
@@ -59,16 +64,19 @@ export default function AdminVideosPage() {
     setFormOpen(true);
   };
 
+
   const handleEdit = (video: VideoCard) => {
     setEditingVideo(video);
     setFormOpen(true);
   };
+
 
   const handleClose = () => {
     if (formLoading) return;
     setFormOpen(false);
     setEditingVideo(null);
   };
+
 
   const handleSubmit = async (data: VideoCardFormData) => {
     try {
@@ -79,6 +87,7 @@ export default function AdminVideosPage() {
         await addMutation.mutateAsync(data);
         showSnackbar("Video added.", "success");
       }
+
 
       setFormOpen(false);
       setEditingVideo(null);
@@ -91,8 +100,10 @@ export default function AdminVideosPage() {
     }
   };
 
+
   const confirmDelete = () => {
     if (!deleteTarget) return;
+
 
     deleteMutation.mutate(
       { id: deleteTarget.id },
@@ -107,33 +118,24 @@ export default function AdminVideosPage() {
     );
   };
 
+
   return (
     <PageContainer>
       <PageHeader
         title="Homepage Videos"
         subtitle={`${activeVideos} active · ${videos.length}/5 videos used. Videos play from YouTube.`}
         action={
-          <Stack direction="row" spacing={1}>
-            <Button
-              variant="outlined"
-              startIcon={<RefreshIcon />}
-              onClick={() => void refetch()}
-              disabled={isRefetching}
-            >
-              {isRefetching ? "Refreshing..." : "Refresh"}
-            </Button>
-
-            <Button
-              variant="contained"
-              startIcon={<AddIcon />}
-              onClick={handleAdd}
-              disabled={isLoading || videos.length >= 5}
-            >
-              {videos.length >= 5 ? "Maximum reached" : "Add video"}
-            </Button>
-          </Stack>
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={handleAdd}
+            disabled={isLoading || videos.length >= 5}
+          >
+            {videos.length >= 5 ? "Maximum reached" : "Add video"}
+          </Button>
         }
       />
+
 
       {isLoading ? (
         <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" } }}>
@@ -166,6 +168,7 @@ export default function AdminVideosPage() {
             const id = getYouTubeId(video.videoUrl);
             const deleting =
               deleteMutation.isPending && deleteTarget?.id === video.id;
+
 
             return (
               <Card key={video.id} variant="outlined" sx={{ p: 2 }}>
@@ -200,6 +203,7 @@ export default function AdminVideosPage() {
                     )}
                   </Box>
 
+
                   <Stack sx={{ minWidth: 0, flex: 1 }} spacing={1}>
                     <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", rowGap: 1 }}>
                       <Chip
@@ -214,6 +218,7 @@ export default function AdminVideosPage() {
                       )}
                     </Stack>
 
+
                     <Typography
                       variant="body2"
                       color="text.secondary"
@@ -221,6 +226,7 @@ export default function AdminVideosPage() {
                     >
                       {id ? video.videoUrl : "Edit this video to switch it to a YouTube link."}
                     </Typography>
+
 
                     <Stack direction="row" spacing={1} sx={{ mt: "auto !important", pt: 1 }}>
                       <Button
@@ -231,6 +237,7 @@ export default function AdminVideosPage() {
                       >
                         Edit
                       </Button>
+
 
                       <Button
                         size="small"
@@ -251,6 +258,7 @@ export default function AdminVideosPage() {
         </Box>
       )}
 
+
       <Dialog open={formOpen} onClose={handleClose} fullWidth maxWidth="sm">
         <DialogTitle sx={{ fontWeight: 700, pr: 6 }}>
           {editingVideo ? "Edit homepage video" : "Add homepage video"}
@@ -263,6 +271,7 @@ export default function AdminVideosPage() {
           </IconButton>
         </DialogTitle>
 
+
         <DialogContent sx={{ pt: 3 }}>
           <VideoForm
             video={editingVideo}
@@ -273,6 +282,7 @@ export default function AdminVideosPage() {
           />
         </DialogContent>
       </Dialog>
+
 
       <Dialog
         open={Boolean(deleteTarget)}

@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-
 import {
   Alert,
   Box,
@@ -15,8 +14,6 @@ import {
   Typography,
 } from "@mui/material";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
-import RefreshIcon from "@mui/icons-material/Refresh";
-
 import PageContainer from "@/components/common/PageContainer";
 import PageHeader from "@/components/common/PageHeader";
 import SectionCard from "@/components/common/SectionCard";
@@ -25,7 +22,6 @@ import AdminSelect from "@/features/admin/components/AdminSelect";
 import ProductPicker from "@/features/admin/components/ProductPicker";
 import ProductThumb from "@/features/admin/components/ProductThumb";
 import { useProducts } from "@/features/admin/products/hooks/useProducts";
-
 import {
   useBestSellers,
   useCreateBestSeller,
@@ -73,7 +69,6 @@ export default function AdminBestSellersPage() {
   const activeCount = sellers.filter((seller) => seller.isActive).length;
 
   const isLoading = productsQuery.isLoading || sellersQuery.isLoading;
-  const isRefreshing = productsQuery.isRefetching || sellersQuery.isRefetching;
   const busy =
     createMutation.isPending || updateMutation.isPending || deleteMutation.isPending;
 
@@ -126,19 +121,6 @@ export default function AdminBestSellersPage() {
       <PageHeader
         title="Best Sellers"
         subtitle={`${activeCount} active · ${sellers.length}/5 positions used. Active best sellers are shown on the homepage in position order.`}
-        action={
-          <Button
-            variant="outlined"
-            startIcon={<RefreshIcon />}
-            onClick={() => {
-              void productsQuery.refetch();
-              void sellersQuery.refetch();
-            }}
-            disabled={isRefreshing}
-          >
-            {isRefreshing ? "Refreshing..." : "Refresh"}
-          </Button>
-        }
       />
 
       <Stack spacing={3}>

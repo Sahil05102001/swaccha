@@ -1,5 +1,4 @@
 import { useState } from "react";
-
 import {
   Box,
   Button,
@@ -14,15 +13,12 @@ import {
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
-import RefreshIcon from "@mui/icons-material/Refresh";
-
 import PageContainer from "@/components/common/PageContainer";
 import PageHeader from "@/components/common/PageHeader";
 import SectionCard from "@/components/common/SectionCard";
 import { useSnackbar } from "@/contexts/SnackbarContext";
 import { cloudinaryThumb } from "@/features/admin/products/utils/imageUrl";
 import { scrollToTop } from "@/features/admin/utils/scrollToTop";
-
 import BrandStatementForm from "../components/BrandStatementForm";
 import {
   useBrandStatement,
@@ -33,7 +29,7 @@ import type { SaveBrandStatementInput } from "../services/brandStatementService"
 export default function AdminBrandStatementPage() {
   const { showSnackbar } = useSnackbar();
 
-  const { data: statement, isLoading, refetch, isRefetching } = useBrandStatement();
+  const { data: statement, isLoading } = useBrandStatement();
   const saveMutation = useSaveBrandStatement();
 
   const [formOpen, setFormOpen] = useState(false);
@@ -72,25 +68,14 @@ export default function AdminBrandStatementPage() {
         title="Brand Statement"
         subtitle="The brand statement section shown above the footer."
         action={
-          <Stack direction="row" spacing={1}>
-            <Button
-              variant="outlined"
-              startIcon={<RefreshIcon />}
-              onClick={() => void refetch()}
-              disabled={isRefetching}
-            >
-              {isRefetching ? "Refreshing..." : "Refresh"}
-            </Button>
-
-            <Button
-              variant="contained"
-              startIcon={<EditOutlinedIcon />}
-              onClick={() => setFormOpen(true)}
-              disabled={isLoading}
-            >
-              {statement ? "Edit" : "Add"}
-            </Button>
-          </Stack>
+          <Button
+            variant="contained"
+            startIcon={<EditOutlinedIcon />}
+            onClick={() => setFormOpen(true)}
+            disabled={isLoading}
+          >
+            {statement ? "Edit" : "Add"}
+          </Button>
         }
       />
 

@@ -19,7 +19,6 @@ import AddIcon from "@mui/icons-material/Add";
 import CloseIcon from "@mui/icons-material/Close";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
-import RefreshIcon from "@mui/icons-material/Refresh";
 
 import PageContainer from "@/components/common/PageContainer";
 import PageHeader from "@/components/common/PageHeader";
@@ -37,26 +36,30 @@ import {
 import type { HeroImageFiles } from "../services/heroBannerService";
 import type { HeroBanner, HeroBannerFormData } from "../types/heroBanner";
 
+
 export default function HeroBannersPage() {
   const { showSnackbar } = useSnackbar();
+
 
   const {
     data: banners = [],
     isLoading,
-    refetch,
-    isRefetching,
   } = useHeroBanners();
+
 
   const addMutation = useAddHeroBanner();
   const updateMutation = useUpdateHeroBanner();
   const deleteMutation = useDeleteHeroBanner();
 
+
   const [formOpen, setFormOpen] = useState(false);
   const [editingBanner, setEditingBanner] = useState<HeroBanner | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<HeroBanner | null>(null);
 
+
   const formLoading = addMutation.isPending || updateMutation.isPending;
   const activeCount = banners.filter((banner) => banner.isActive).length;
+
 
   const handleAdd = () => {
     if (banners.length >= 5) return;
@@ -64,16 +67,19 @@ export default function HeroBannersPage() {
     setFormOpen(true);
   };
 
+
   const handleEdit = (banner: HeroBanner) => {
     setEditingBanner(banner);
     setFormOpen(true);
   };
+
 
   const handleClose = () => {
     if (formLoading) return;
     setFormOpen(false);
     setEditingBanner(null);
   };
+
 
   const handleSubmit = async (
     data: HeroBannerFormData,
@@ -89,6 +95,7 @@ export default function HeroBannersPage() {
           })
         : await addMutation.mutateAsync({ data, files });
 
+
       showSnackbar(
         result.cleanupFailed
           ? "Banner saved, but an old image could not be removed from Cloudinary."
@@ -97,6 +104,7 @@ export default function HeroBannersPage() {
             : "Banner added.",
         result.cleanupFailed ? "error" : "success",
       );
+
 
       setFormOpen(false);
       setEditingBanner(null);
@@ -109,8 +117,10 @@ export default function HeroBannersPage() {
     }
   };
 
+
   const confirmDelete = () => {
     if (!deleteTarget) return;
+
 
     deleteMutation.mutate(deleteTarget.id, {
       onSuccess: () => {
@@ -126,33 +136,24 @@ export default function HeroBannersPage() {
     });
   };
 
+
   return (
     <PageContainer>
       <PageHeader
         title="Hero Banners"
         subtitle={`${activeCount} active · ${banners.length}/5 banners used. Each banner has a desktop and a mobile image.`}
         action={
-          <Stack direction="row" spacing={1}>
-            <Button
-              variant="outlined"
-              startIcon={<RefreshIcon />}
-              onClick={() => void refetch()}
-              disabled={isRefetching}
-            >
-              {isRefetching ? "Refreshing..." : "Refresh"}
-            </Button>
-
-            <Button
-              variant="contained"
-              startIcon={<AddIcon />}
-              onClick={handleAdd}
-              disabled={isLoading || banners.length >= 5}
-            >
-              {banners.length >= 5 ? "Maximum reached" : "Add banner"}
-            </Button>
-          </Stack>
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={handleAdd}
+            disabled={isLoading || banners.length >= 5}
+          >
+            {banners.length >= 5 ? "Maximum reached" : "Add banner"}
+          </Button>
         }
       />
+
 
       {isLoading ? (
         <Stack spacing={2}>
@@ -177,6 +178,7 @@ export default function HeroBannersPage() {
           {banners.map((banner) => {
             const deleting =
               deleteMutation.isPending && deleteTarget?.id === banner.id;
+
 
             return (
               <Card key={banner.id} variant="outlined" sx={{ p: 2 }}>
@@ -210,6 +212,7 @@ export default function HeroBannersPage() {
                     />
                   </Box>
 
+
                   <Box sx={{ width: { xs: 140, md: 110 }, flexShrink: 0 }}>
                     <Typography
                       variant="caption"
@@ -238,10 +241,12 @@ export default function HeroBannersPage() {
                     />
                   </Box>
 
+
                   <Stack sx={{ flex: 1, minWidth: 0 }} spacing={1}>
                     <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
                       {banner.heading || `Banner ${banner.displayOrder}`}
                     </Typography>
+
 
                     <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", rowGap: 1 }}>
                       <Chip size="small" variant="outlined" label={`Position ${banner.displayOrder}`} />
@@ -253,6 +258,7 @@ export default function HeroBannersPage() {
                       />
                     </Stack>
 
+
                     <Typography
                       variant="body2"
                       color="text.secondary"
@@ -260,6 +266,7 @@ export default function HeroBannersPage() {
                     >
                       Opens: {banner.bannerLink || "/products"}
                     </Typography>
+
 
                     <Stack direction="row" spacing={1} sx={{ pt: 1 }}>
                       <Button
@@ -270,6 +277,7 @@ export default function HeroBannersPage() {
                       >
                         Edit
                       </Button>
+
 
                       <Button
                         size="small"
@@ -290,6 +298,7 @@ export default function HeroBannersPage() {
         </Stack>
       )}
 
+
       <Dialog open={formOpen} onClose={handleClose} fullWidth maxWidth="md">
         <DialogTitle sx={{ fontWeight: 700, pr: 6 }}>
           {editingBanner ? "Edit hero banner" : "Add hero banner"}
@@ -302,6 +311,7 @@ export default function HeroBannersPage() {
           </IconButton>
         </DialogTitle>
 
+
         <DialogContent sx={{ pt: 2 }}>
           <HeroForm
             key={editingBanner?.id ?? "new"}
@@ -312,6 +322,7 @@ export default function HeroBannersPage() {
           />
         </DialogContent>
       </Dialog>
+
 
       <Dialog
         open={Boolean(deleteTarget)}
