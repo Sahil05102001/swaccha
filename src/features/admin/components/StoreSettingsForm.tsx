@@ -22,13 +22,35 @@ import {
   publicIdFromCloudinaryUrl,
 } from "../services/storeSignatureService";
 
+
 interface StoreSettingsFormProps {
   initialValues: StoreSettings;
   isSaving: boolean;
   onSubmit: (values: StoreSettings) => void;
 }
 
+
 const currencies: CurrencyCode[] = ["INR", "USD", "EUR", "GBP"];
+
+
+// Reads an image's pixel size without uploading it.
+const readImageSize = (file: File) =>
+  new Promise<{ width: number; height: number } | null>((resolve) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      resolve({ width: img.naturalWidth, height: img.naturalHeight });
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve(null);
+    };
+
+    img.src = url;
+  });
+
 
 export default function StoreSettingsForm({
   initialValues,
@@ -37,24 +59,30 @@ export default function StoreSettingsForm({
 }: StoreSettingsFormProps) {
   const [values, setValues] = useState(initialValues);
 
+
   useEffect(() => {
     setValues(initialValues);
   }, [initialValues]);
+
 
   const dirty = useMemo(
     () => JSON.stringify(values) !== JSON.stringify(initialValues),
     [values, initialValues],
   );
 
+
   const handleChange = (key: keyof StoreSettings, value: string) => {
     setValues((previous) => ({ ...previous, [key]: value }));
   };
+
 
   const [signatureUploading, setSignatureUploading] = useState(false);
   const [signatureProgress, setSignatureProgress] = useState(0);
   const [signatureError, setSignatureError] = useState("");
 
+
   const [signatureRemoving, setSignatureRemoving] = useState(false);
+
 
   // The ID of the signature currently shown (saved ID, or worked out from the address).
   const currentSignatureId = () =>
@@ -62,26 +90,65 @@ export default function StoreSettingsForm({
     publicIdFromCloudinaryUrl(values.signatureUrl ?? "") ||
     "";
 
+
   const handleSignatureFile = async (
     event: React.ChangeEvent<HTMLInputElement>,
   ) => {
     const file = event.target.files?.[0];
 
+
     if (!file) return;
+
 
     setSignatureError("");
 
-    if (file.size > 3 * 1024 * 1024) {
-      setSignatureError("Please choose an image under 3 MB.");
+
+    if (file.type !== "image/png" && file.type !== "image/webp") {
+      setSignatureError("Please upload a PNG with a transparent background.");
       event.target.value = "";
       return;
     }
 
+    if (file.size > 1024 * 1024) {
+      setSignatureError("Please choose an image under 1 MB.");
+      event.target.value = "";
+      return;
+    }
+
+    const dimensions = await readImageSize(file);
+
+    if (!dimensions) {
+      setSignatureError("This image could not be read. Please try another file.");
+      event.target.value = "";
+      return;
+    }
+
+    if (dimensions.width < 300 || dimensions.height < 80) {
+      setSignatureError(
+        `Image is too small (${dimensions.width} × ${dimensions.height} px). Use at least 300 × 80 px.`,
+      );
+      event.target.value = "";
+      return;
+    }
+
+    const ratio = dimensions.width / dimensions.height;
+
+    if (ratio < 2 || ratio > 6) {
+      setSignatureError(
+        "Please crop the image close to the signature, wide and short (about 3.5 : 1, for example 600 × 165 px).",
+      );
+      event.target.value = "";
+      return;
+    }
+
+
     const previousId = currentSignatureId();
+
 
     try {
       setSignatureUploading(true);
       setSignatureProgress(0);
+
 
       const uploaded = await uploadImageWithDetails(
         file,
@@ -89,8 +156,10 @@ export default function StoreSettingsForm({
         setSignatureProgress,
       );
 
+
       handleChange("signatureUrl", uploaded.secureUrl);
       handleChange("signaturePublicId", uploaded.publicId);
+
 
       // Replacing a signature: remove the old file so nothing is left behind.
       if (previousId && previousId !== uploaded.publicId) {
@@ -107,15 +176,20 @@ export default function StoreSettingsForm({
     }
   };
 
+
   const handleRemoveSignature = async () => {
     const id = currentSignatureId();
 
+
     setSignatureError("");
+
 
     try {
       setSignatureRemoving(true);
 
+
       if (id) await deleteStoreSignatureImage(id);
+
 
       handleChange("signatureUrl", "");
       handleChange("signaturePublicId", "");
@@ -143,6 +217,7 @@ export default function StoreSettingsForm({
     />
   );
 
+
   return (
     <Stack spacing={3}>
       <SectionCard
@@ -156,6 +231,7 @@ export default function StoreSettingsForm({
           <Grid size={{ xs: 12, md: 6 }}>{text("whatsappNumber", "WhatsApp number")}</Grid>
         </Grid>
 
+
         <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
           The GST number is set on the{" "}
           <MuiLink component={Link} to="/admin/tax">
@@ -164,6 +240,7 @@ export default function StoreSettingsForm({
           page.
         </Typography>
       </SectionCard>
+
 
       <SectionCard title="Address">
         <Grid container spacing={2}>
@@ -175,6 +252,7 @@ export default function StoreSettingsForm({
           <Grid size={{ xs: 12, md: 3 }}>{text("country", "Country")}</Grid>
         </Grid>
       </SectionCard>
+
 
       <SectionCard title="Invoices and support">
         <Grid container spacing={2}>
@@ -193,9 +271,11 @@ export default function StoreSettingsForm({
             </AdminSelect>
           </Grid>
 
+
           <Grid size={{ xs: 12, md: 6 }}>{text("invoicePrefix", "Invoice prefix")}</Grid>
           <Grid size={{ xs: 12, md: 6 }}>{text("supportEmail", "Support email")}</Grid>
           <Grid size={{ xs: 12, md: 6 }}>{text("supportPhone", "Support phone")}</Grid>
+
 
           <Grid size={{ xs: 12 }}>
             {text("invoiceFooter", "Invoice footer", {
@@ -207,16 +287,35 @@ export default function StoreSettingsForm({
         </Grid>
       </SectionCard>
 
+
       <SectionCard
         title="Signature on GST invoices"
         subtitle="Printed above 'Authorised signatory' on GST tax invoices and credit notes."
       >
         <Stack spacing={2}>
           <Typography variant="body2" color="text.secondary">
-            Upload a clear photo of the owner's signature with a transparent
-            background (PNG). Sign with a dark pen on white paper and remove the
-            background before uploading.
+            Sign with a dark pen on white paper, then remove the background so
+            only the signature is left.
           </Typography>
+
+          <Box
+            component="ul"
+            sx={{
+              m: 0,
+              pl: 2.5,
+              color: "text.secondary",
+              typography: "body2",
+              "& li": { mb: 0.5 },
+            }}
+          >
+            <li>Format: PNG with a transparent background</li>
+            <li>Recommended size: 600 × 165 px (wide and short, about 3.5 : 1)</li>
+            <li>Minimum size: 300 × 80 px</li>
+            <li>File size: under 1 MB</li>
+            <li>Crop close to the signature, with no empty space around it</li>
+            <li>It prints about 44 × 12 mm on the invoice and credit note</li>
+          </Box>
+
 
           <ImageUploadField
             uploading={signatureUploading}
@@ -224,7 +323,9 @@ export default function StoreSettingsForm({
             onSelectFile={handleSignatureFile}
           />
 
+
           {signatureError && <Alert severity="error">{signatureError}</Alert>}
+
 
           {values.signatureUrl && (
             <Stack spacing={1} sx={{ alignItems: "flex-start" }}>
@@ -250,6 +351,7 @@ export default function StoreSettingsForm({
                 />
               </Box>
 
+
               <Button
                 color="error"
                 size="small"
@@ -261,6 +363,7 @@ export default function StoreSettingsForm({
             </Stack>
           )}
 
+
           <Grid container spacing={2}>
             <Grid size={{ xs: 12, md: 6 }}>
               {text("signerName", "Name of authorised signatory", {
@@ -270,6 +373,7 @@ export default function StoreSettingsForm({
           </Grid>
         </Stack>
       </SectionCard>
+
 
       <SectionCard
         title="Homepage announcements"
@@ -288,6 +392,7 @@ export default function StoreSettingsForm({
           </Grid>
         </Grid>
       </SectionCard>
+
 
       {/* Stays in view while scrolling, so Save is always reachable. */}
       <Box
@@ -311,6 +416,7 @@ export default function StoreSettingsForm({
           {dirty ? "You have unsaved changes." : "All changes are saved."}
         </Typography>
 
+
         <Stack direction="row" spacing={1}>
           <Button
             disabled={!dirty || isSaving}
@@ -318,6 +424,7 @@ export default function StoreSettingsForm({
           >
             Discard
           </Button>
+
 
           <Button
             variant="contained"
