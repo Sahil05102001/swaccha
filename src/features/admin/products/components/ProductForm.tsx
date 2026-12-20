@@ -533,11 +533,11 @@ export default function ProductForm({
 
           <FormHelperText sx={{ mt: 1 }}>
             <strong>Recommended:</strong> {IMAGE_SIZE_PX} × {IMAGE_SIZE_PX} px
-            square (1:1), WebP or JPEG, around {IMAGE_MAX_KB} KB. Keep the
-            product centred on a plain white background with about 8–10%
-            empty space around it, so nothing is cropped or hidden behind the
-            badge. WebP gives the smallest files, and you can convert for free
-            at squoosh.app.
+            square (1:1), WebP only (JPG and PNG are not accepted), around{" "}
+            {IMAGE_MAX_KB} KB. Keep the product centred on a plain white
+            background with about 8–10% empty space around it, so nothing is
+            cropped or hidden behind the badge. You can convert images for
+            free at squoosh.app.
           </FormHelperText>
 
           {imageNotes.map((note) => (

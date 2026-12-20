@@ -308,7 +308,7 @@ export default function StoreSettingsForm({
               "& li": { mb: 0.5 },
             }}
           >
-            <li>Format: PNG with a transparent background</li>
+            <li>Format: PNG with a transparent background (WebP also works)</li>
             <li>Recommended size: 600 × 165 px (wide and short, about 3.5 : 1)</li>
             <li>Minimum size: 300 × 80 px</li>
             <li>File size: under 1 MB</li>
@@ -318,6 +318,7 @@ export default function StoreSettingsForm({
 
 
           <ImageUploadField
+            allowedTypes={["image/png", "image/webp"]}
             uploading={signatureUploading}
             progress={signatureProgress}
             onSelectFile={handleSignatureFile}

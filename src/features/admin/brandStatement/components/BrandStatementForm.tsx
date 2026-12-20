@@ -123,7 +123,7 @@ export default function BrandStatementForm({
         <Stack spacing={3}>
           <DeferredImageField
             title="Desktop banner"
-            guide={`Recommended: ${DESKTOP_SPEC.width} × ${DESKTOP_SPEC.height} px (12:5 wide banner), WebP or JPEG, around ${DESKTOP_SPEC.kb} KB. Shown on screens wider than 767 px. Keep text and logos away from the edges. You can convert images for free at squoosh.app.`}
+            guide={`Recommended: ${DESKTOP_SPEC.width} × ${DESKTOP_SPEC.height} px (12:5 wide banner), WebP only (JPG and PNG are not accepted), around ${DESKTOP_SPEC.kb} KB. Shown on screens wider than 767 px. Keep text and logos away from the edges. You can convert images for free at squoosh.app.`}
             existingUrl={desktopUrl}
             thumbWidth={960}
             file={desktopFile}
@@ -145,7 +145,7 @@ export default function BrandStatementForm({
 
           <DeferredImageField
             title="Mobile banner"
-            guide={`Recommended: ${MOBILE_SPEC.width} × ${MOBILE_SPEC.height} px (4:5 portrait), WebP or JPEG, around ${MOBILE_SPEC.kb} KB. Shown on phones (767 px and narrower). Design it separately instead of cropping the desktop banner.`}
+            guide={`Recommended: ${MOBILE_SPEC.width} × ${MOBILE_SPEC.height} px (4:5 portrait), WebP only (JPG and PNG are not accepted), around ${MOBILE_SPEC.kb} KB. Shown on phones (767 px and narrower). Design it separately instead of cropping the desktop banner. You can convert images for free at squoosh.app.`}
             existingUrl={mobileUrl}
             thumbWidth={480}
             file={mobileFile}

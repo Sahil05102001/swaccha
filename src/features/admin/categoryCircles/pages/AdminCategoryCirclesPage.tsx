@@ -414,7 +414,7 @@ export default function AdminCategoryCirclesPage() {
               <Box sx={{ gridColumn: { xs: "auto", md: "1 / -1" } }}>
                 <DeferredImageField
                   title="Category image (optional)"
-                  guide={`Recommended: ${IMAGE_SPEC.width} × ${IMAGE_SPEC.height} px square (1:1), WebP or JPEG, around ${IMAGE_SPEC.kb} KB. It is shown as a small circle (up to about 104 px), so a bigger file adds nothing. Centre the subject, because the corners are cropped by the circle. Without an image, the icon above is shown. You can convert images for free at squoosh.app.`}
+                  guide={`Recommended: ${IMAGE_SPEC.width} × ${IMAGE_SPEC.height} px square (1:1), WebP only (JPG and PNG are not accepted), around ${IMAGE_SPEC.kb} KB. It is shown as a small circle (up to about 104 px), so a bigger file adds nothing. Centre the subject, because the corners are cropped by the circle. Without an image, the icon above is shown. You can convert images for free at squoosh.app.`}
                   existingUrl={existingImageUrl}
                   thumbWidth={240}
                   file={file}

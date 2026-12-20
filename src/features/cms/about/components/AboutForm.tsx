@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+
 import {
   Alert,
   Box,
@@ -13,25 +14,32 @@ import {
 import AddIcon from "@mui/icons-material/Add";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 
+
 import SectionCard from "@/components/common/SectionCard";
 import { useSnackbar } from "@/contexts/SnackbarContext";
 import SaveBar from "@/features/admin/components/SaveBar";
 import { scrollToTop } from "@/features/admin/utils/scrollToTop";
 
+
 import type { AboutSettings } from "../types/about";
+
 
 const MAX_REASONS = 4;
 const MAX_STATISTICS = 4;
 const MAX_GALLERY = 6;
 
+
 type Editable = Omit<AboutSettings, "createdAt" | "updatedAt">;
 
+
 const t = (value?: string) => (value ?? "").trim();
+
 
 const newId = () =>
   typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
     ? crypto.randomUUID()
     : `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+
 
 /** The values as they are saved: trimmed, with empty rows removed. */
 function clean(form: Editable): Editable {
@@ -57,9 +65,11 @@ function clean(form: Editable): Editable {
   };
 }
 
+
 function toForm(settings: AboutSettings): Editable {
   const reasons = [...(settings.whyChooseUs ?? [])];
   while (reasons.length < MAX_REASONS) reasons.push("");
+
 
   return {
     companyName: settings.companyName ?? "",
@@ -81,6 +91,7 @@ function toForm(settings: AboutSettings): Editable {
   };
 }
 
+
 function UrlImageField({
   label,
   value,
@@ -97,6 +108,7 @@ function UrlImageField({
   const [broken, setBroken] = useState(false);
   const url = value.trim();
 
+
   return (
     <Stack spacing={1}>
       <TextField
@@ -110,6 +122,7 @@ function UrlImageField({
         }}
         helperText={hint}
       />
+
 
       {url && !broken && (
         <Box
@@ -130,6 +143,7 @@ function UrlImageField({
         />
       )}
 
+
       {url && broken && (
         <FormHelperText error>
           This image could not be loaded. Check the link.
@@ -139,11 +153,13 @@ function UrlImageField({
   );
 }
 
+
 interface AboutFormProps {
   initialValues: AboutSettings;
   isSaving: boolean;
   onSubmit: (values: AboutSettings) => Promise<unknown>;
 }
+
 
 export default function AboutForm({
   initialValues,
@@ -152,17 +168,21 @@ export default function AboutForm({
 }: AboutFormProps) {
   const { showSnackbar } = useSnackbar();
 
+
   const [base, setBase] = useState(initialValues);
   const [saved, setSaved] = useState<Editable>(() => toForm(initialValues));
   const [form, setForm] = useState<Editable>(() => toForm(initialValues));
   const [problem, setProblem] = useState<string | null>(null);
+
 
   const set = <K extends keyof Editable>(key: K, value: Editable[K]) => {
     setProblem(null);
     setForm((previous) => ({ ...previous, [key]: value }));
   };
 
+
   const dirty = JSON.stringify(clean(form)) !== JSON.stringify(clean(saved));
+
 
   const setReason = (index: number, value: string) =>
     set(
@@ -170,11 +190,13 @@ export default function AboutForm({
       form.whyChooseUs.map((reason, i) => (i === index ? value : reason)),
     );
 
+
   const setStatistic = (index: number, key: "label" | "value", value: string) =>
     set(
       "statistics",
       form.statistics.map((item, i) => (i === index ? { ...item, [key]: value } : item)),
     );
+
 
   const setGallery = (index: number, value: string) =>
     set(
@@ -182,18 +204,23 @@ export default function AboutForm({
       form.galleryImages.map((image, i) => (i === index ? value : image)),
     );
 
+
   const submit = async () => {
+
 
     const values = clean(form);
     const payload = { ...base, ...values } as AboutSettings;
 
+
     try {
       await onSubmit(payload);
+
 
       setBase(payload);
       setSaved(toForm(payload));
       setForm(toForm(payload));
       setProblem(null);
+
 
       showSnackbar("About page saved.", "success");
       scrollToTop();
@@ -201,6 +228,7 @@ export default function AboutForm({
       showSnackbar("Failed to save the About page.", "error");
     }
   };
+
 
   return (
     <Stack spacing={3}>
@@ -218,6 +246,7 @@ export default function AboutForm({
             />
           </Grid>
 
+
           <Grid size={{ xs: 12 }}>
             <TextField
               fullWidth
@@ -226,6 +255,7 @@ export default function AboutForm({
               onChange={(e) => set("heroTitle", e.target.value)}
             />
           </Grid>
+
 
           <Grid size={{ xs: 12 }}>
             <TextField
@@ -238,15 +268,17 @@ export default function AboutForm({
             />
           </Grid>
 
+
           <Grid size={{ xs: 12, md: 6 }}>
             <UrlImageField
               label="Desktop banner URL"
               value={form.desktopBannerUrl}
               onChange={(v) => set("desktopBannerUrl", v)}
               ratio="3 / 2"
-              hint="Shown beside the heading on desktop. Recommended 1200 × 800 px (3:2), WebP or JPEG, about 150 KB."
+              hint="Shown beside the heading on desktop. Recommended 1200 × 800 px (3:2), WebP, about 150 KB."
             />
           </Grid>
+
 
           <Grid size={{ xs: 12, md: 6 }}>
             <UrlImageField
@@ -254,9 +286,10 @@ export default function AboutForm({
               value={form.mobileBannerUrl}
               onChange={(v) => set("mobileBannerUrl", v)}
               ratio="4 / 3"
-              hint="Shown on phones. Recommended 800 × 600 px (4:3), WebP or JPEG, about 100 KB."
+              hint="Shown on phones. Recommended 800 × 600 px (4:3), WebP, about 100 KB."
             />
           </Grid>
+
 
           <Grid size={{ xs: 12, md: 6 }}>
             <UrlImageField
@@ -264,11 +297,12 @@ export default function AboutForm({
               value={form.heroImageUrl}
               onChange={(v) => set("heroImageUrl", v)}
               ratio="3 / 2"
-              hint="Used only when no banner above is set."
+              hint="Used only when no banner above is set. Recommended 1200 × 800 px (3:2), WebP, about 150 KB."
             />
           </Grid>
         </Grid>
       </SectionCard>
+
 
       <SectionCard
         title="Our story"
@@ -283,6 +317,7 @@ export default function AboutForm({
           onChange={(e) => set("companyStory", e.target.value)}
         />
       </SectionCard>
+
 
       <SectionCard
         title="Mission & vision"
@@ -300,6 +335,7 @@ export default function AboutForm({
             />
           </Grid>
 
+
           <Grid size={{ xs: 12, md: 6 }}>
             <TextField
               fullWidth
@@ -312,6 +348,7 @@ export default function AboutForm({
           </Grid>
         </Grid>
       </SectionCard>
+
 
       <SectionCard
         title="Why choose us"
@@ -332,6 +369,7 @@ export default function AboutForm({
           ))}
         </Grid>
       </SectionCard>
+
 
       <SectionCard
         title="Company statistics"
@@ -358,6 +396,7 @@ export default function AboutForm({
             <FormHelperText>No statistics. The section is hidden.</FormHelperText>
           )}
 
+
           {form.statistics.map((item, index) => (
             <Stack
               key={item.id}
@@ -373,6 +412,7 @@ export default function AboutForm({
                 sx={{ width: { sm: 180 } }}
               />
 
+
               <TextField
                 fullWidth
                 label="Label"
@@ -380,6 +420,7 @@ export default function AboutForm({
                 value={item.label}
                 onChange={(e) => setStatistic(index, "label", e.target.value)}
               />
+
 
               <IconButton
                 color="error"
@@ -398,6 +439,7 @@ export default function AboutForm({
         </Stack>
       </SectionCard>
 
+
       <SectionCard
         title="Meet the owner"
         subtitle="Leave everything blank to hide this section."
@@ -412,6 +454,7 @@ export default function AboutForm({
             />
           </Grid>
 
+
           <Grid size={{ xs: 12, md: 6 }}>
             <TextField
               fullWidth
@@ -421,6 +464,7 @@ export default function AboutForm({
               onChange={(e) => set("ownerTitle", e.target.value)}
             />
           </Grid>
+
 
           <Grid size={{ xs: 12 }}>
             <TextField
@@ -433,17 +477,19 @@ export default function AboutForm({
             />
           </Grid>
 
+
           <Grid size={{ xs: 12, md: 6 }}>
             <UrlImageField
               label="Owner image URL"
               value={form.ownerImageUrl}
               onChange={(v) => set("ownerImageUrl", v)}
               ratio="4 / 5"
-              hint="Portrait, shown at 4:5. Recommended 800 × 1000 px, WebP or JPEG, about 120 KB."
+              hint="Portrait, shown at 4:5. Recommended 800 × 1000 px, WebP, about 120 KB."
             />
           </Grid>
         </Grid>
       </SectionCard>
+
 
       <SectionCard
         title="Gallery"
@@ -465,6 +511,7 @@ export default function AboutForm({
             <FormHelperText>No photos. The gallery is hidden.</FormHelperText>
           )}
 
+
           {form.galleryImages.map((image, index) => (
             <Stack key={index} direction="row" spacing={1.5} sx={{ alignItems: "flex-start" }}>
               <Box sx={{ flex: 1 }}>
@@ -476,6 +523,7 @@ export default function AboutForm({
                   hint=" "
                 />
               </Box>
+
 
               <IconButton
                 color="error"
@@ -495,7 +543,9 @@ export default function AboutForm({
         </Stack>
       </SectionCard>
 
+
       {problem && <Alert severity="warning">{problem}</Alert>}
+
 
       <SaveBar
         dirty={dirty}
