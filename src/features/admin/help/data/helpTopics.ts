@@ -18,136 +18,36 @@ export interface HelpTopic {
  */
 export const HELP_TOPICS: HelpTopic[] = [
   {
-    id: "add-product",
-    title: "How to add a new product",
-    category: "Products",
-    summary:
-      "Create a product with its name, price, stock and pictures so customers can buy it.",
-    steps: [
-      "Open Products and click Add product.",
-      "Fill in the name, category, price and starting stock.",
-      "Upload clear pictures, then save.",
-    ],
-    videoUrl: "",
-    adminPath: "/admin/products",
-  },
-  {
-    id: "update-stock",
-    title: "How to update stock",
-    category: "Inventory",
-    summary:
-      "Add or remove stock and keep a record of why, so the numbers always match the shelf.",
-    steps: [
-      "Open Stock History and click Update stock.",
-      "Pick the product, choose add or deduct, and enter the quantity.",
-      "Write a short reason and save.",
-    ],
-    videoUrl: "",
-    adminPath: "/admin/stock-history",
-  },
-  {
-    id: "process-order",
-    title: "How to process an order",
-    category: "Orders",
-    summary:
-      "Move an order from new to delivered and add the delivery details customers need.",
-    steps: [
-      "Open Orders and click View on the order.",
-      "Change the status step by step: confirmed, packed, shipped, delivered.",
-      "When shipping, enter the tracking or delivery person details and save.",
-    ],
-    videoUrl: "",
-    adminPath: "/admin/orders",
-  },
-  {
-    id: "cancel-refund",
-    title: "How to cancel an order or give a refund",
-    category: "Orders",
-    summary:
-      "Cancel an order or refund a customer from inside the order, so stock and invoices stay correct.",
-    steps: [
-      "Open the order from Orders.",
-      "Use the cancel or refund section in the order details.",
-      "Wait for the status to update before trying again. Never refund twice.",
-    ],
-    videoUrl: "",
-    adminPath: "/admin/orders",
-  },
-  {
-    id: "locked-orders",
-    title: "Why can't I edit a delivered order?",
-    category: "Orders",
-    summary:
-      "Delivery details are locked once an order is delivered, cancelled or refunded, to protect the record. Notes can still be edited.",
-    videoUrl: "",
-    adminPath: "/admin/orders",
-  },
-  {
-    id: "coupons",
-    title: "How to create a coupon",
-    category: "Marketing",
-    summary:
-      "Make a discount code, set how much it gives and when it stops working.",
-    videoUrl: "",
-    adminPath: "/admin/coupons",
-  },
-  {
-    id: "banners",
-    title: "How to change homepage banners and pictures",
-    category: "Storefront",
-    summary:
-      "Replace hero banners and other homepage images. Use the recommended size shown on each page and keep files small.",
-    videoUrl: "",
-    adminPath: "/admin/hero-banners",
-  },
-  {
-    id: "sales-report",
-    title: "How to download the sales report",
-    category: "Reports",
-    summary:
-      "Choose a date range and download the sales as Excel or PDF. If a range has more than 2,000 orders, pick a shorter range.",
-    videoUrl: "",
-    adminPath: "/admin/reports/sales",
-  },
-  {
-    id: "inventory-report",
-    title: "How to check low stock",
-    category: "Reports",
-    summary:
-      "The inventory report shows what is in stock, low and out of stock, with the value of your stock.",
-    videoUrl: "",
-    adminPath: "/admin/reports/inventory",
-  },
-  {
-    id: "policies",
-    title: "How to edit policies with headings and links",
-    category: "Content",
-    summary:
-      "Edit Privacy, Terms, Shipping, Cancellation, Offer and Replacement policies. Use the toolbar to add bold headings, bullet points and links, then check Preview.",
-    videoUrl: "",
-    adminPath: "/admin/cms/privacy",
-  },
-  {
-    id: "maintenance",
-    title: "How to turn on maintenance mode",
+    id: "creating-directory",
+    title: "Creating and Organizing the SWACHHA Directory Structure",
     category: "Store",
     summary:
-      "Close the store while you make changes. Customers see a page with the reason and when you'll be back.",
-    steps: [
-      "Open Maintenance Mode and fill in the title, reason and expected time.",
-      "Check Preview, then click Turn on maintenance mode.",
-      "When you're done, click Reopen the store.",
-    ],
-    videoUrl: "",
-    adminPath: "/admin/maintenance",
+      "Learn how to create and organize the SWACHHA folder structure on your computer while maintaining consistency with the Cloudinary directory structure.",
+    videoUrl: "https://youtu.be/j5Wvhg3l0IM",
   },
   {
-    id: "gst",
-    title: "How GST is handled",
-    category: "Tax",
+    id: "admin-dashboard",
+    title: "Admin Dashboard Overview",
+    category: "Store",
     summary:
-      "GST rates are set in Tax (GST). Please confirm any change with your accountant before saving.",
-    videoUrl: "",
-    adminPath: "/admin/tax",
+      "Learn how to navigate the SWACHHA admin dashboard and understand your store's performance, orders, customers, sales, and inventory at a glance.",
+    videoUrl: "https://youtu.be/d2qmzTAGCxs",
+    adminPath: "/admin",
+  },
+  {
+    id: "generate-skus",
+    title: "How to Generate Product SKUs Using GooKit",
+    category: "Products",
+    summary:
+      "Learn how to create product SKUs manually or generate them automatically in bulk using GooKit by uploading a properly prepared product spreadsheet.",
+    videoUrl: "https://youtu.be/l67l8BbvhZI",
+  },
+  {
+    id: "edit-images",
+    title: "How to Edit and Optimize Website Images",
+    category: "Content",
+    summary:
+      "Learn how to resize, crop, and optimize SWACHHA website images using Windows Photos, Canva, and Squoosh according to the required dimensions, formats, and file-size limits.",
+    videoUrl: "https://youtu.be/5o0K2ULKlJE",
   },
 ];
