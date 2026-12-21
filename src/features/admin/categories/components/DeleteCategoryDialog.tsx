@@ -1,4 +1,5 @@
 import {
+  Alert,
   Button,
   Dialog,
   DialogActions,
@@ -8,6 +9,7 @@ import {
 } from "@mui/material";
 
 import { useSnackbar } from "@/contexts/SnackbarContext";
+import { useProducts } from "@/features/admin/products/hooks/useProducts";
 
 import { useDeleteCategory } from "../hooks/useDeleteCategory";
 
@@ -26,9 +28,17 @@ export default function DeleteCategoryDialog({
 }: DeleteCategoryDialogProps) {
   const { showSnackbar } = useSnackbar();
   const deleteCategory = useDeleteCategory();
+  const { data: products = [], isLoading } = useProducts();
+
+  const name = category?.name.trim().toLowerCase() ?? "";
+  const productCount = name
+    ? products.filter(
+        (product) => (product.category ?? "").trim().toLowerCase() === name,
+      ).length
+    : 0;
 
   const handleDelete = async () => {
-    if (!category) return;
+    if (!category || productCount > 0) return;
 
     try {
       await deleteCategory.mutateAsync(category.id);
@@ -47,10 +57,20 @@ export default function DeleteCategoryDialog({
       <DialogTitle>Delete category</DialogTitle>
 
       <DialogContent>
-        <Typography>
-          Are you sure you want to delete <strong>{category?.name}</strong>?
-          Products in this category are not deleted.
-        </Typography>
+        {productCount > 0 ? (
+          <Alert severity="warning">
+            <strong>{category?.name}</strong> is used by {productCount}{" "}
+            {productCount === 1 ? "product" : "products"}. Move{" "}
+            {productCount === 1 ? "it" : "them"} to another category first,
+            then delete this one. You can also switch the category to
+            inactive instead.
+          </Alert>
+        ) : (
+          <Typography>
+            Are you sure you want to delete <strong>{category?.name}</strong>?
+            No products use it.
+          </Typography>
+        )}
       </DialogContent>
 
       <DialogActions sx={{ px: 3, pb: 2 }}>
@@ -62,7 +82,7 @@ export default function DeleteCategoryDialog({
           color="error"
           variant="contained"
           onClick={handleDelete}
-          disabled={deleteCategory.isPending}
+          disabled={deleteCategory.isPending || isLoading || productCount > 0}
         >
           {deleteCategory.isPending ? "Deleting..." : "Delete"}
         </Button>

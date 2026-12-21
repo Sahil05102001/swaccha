@@ -8,10 +8,11 @@ export function useDeleteCategory() {
   return useMutation({
     mutationFn: deleteCategory,
 
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["categories"],
-      });
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["categories"] }),
+        queryClient.invalidateQueries({ queryKey: ["active-categories"] }),
+      ]);
     },
   });
 }
