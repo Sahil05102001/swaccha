@@ -1,6 +1,6 @@
-
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ?? "http://localhost:5000";
+
 
 export interface B2BEnquiryRequest {
   name: string;
@@ -10,13 +10,16 @@ export interface B2BEnquiryRequest {
   products: string;
   quantity: string;
   message?: string;
+  website?: string;
 }
+
 
 export interface B2BEnquiryResponse {
   success: boolean;
   message: string;
   enquiryId: string;
 }
+
 
 export const submitB2BEnquiry = async (
   data: B2BEnquiryRequest,
@@ -32,8 +35,10 @@ export const submitB2BEnquiry = async (
     },
   );
 
+
   if (!response.ok) {
     let errorMessage = "Failed to submit your bulk enquiry.";
+
 
     try {
       const error = await response.json();
@@ -44,8 +49,10 @@ export const submitB2BEnquiry = async (
       // Keep the default message if the response isn't JSON.
     }
 
+
     throw new Error(errorMessage);
   }
+
 
   return response.json() as Promise<B2BEnquiryResponse>;
 };

@@ -20,6 +20,7 @@ import { Link as RouterLink } from "react-router-dom";
 import { submitB2BEnquiry } from "@/features/bulkOrder/services/b2bEnquiryService";
 
 
+
 const steps = [
     {
         number: "01",
@@ -39,6 +40,7 @@ const steps = [
 ];
 
 
+
 const initialForm = {
     name: "",
     businessName: "",
@@ -50,16 +52,20 @@ const initialForm = {
 };
 
 
+
 type FieldName = "name" | "businessName" | "phone" | "email" | "products" | "quantity";
 type Errors = Partial<Record<FieldName, string>>;
+
 
 
 function validate(form: typeof initialForm): Errors {
     const errors: Errors = {};
 
 
+
     if (form.name.trim().length < 2) errors.name = "Enter your name";
     if (!form.businessName.trim()) errors.businessName = "Enter your business name";
+
 
 
     const digits = form.phone.replace(/\D/g, "");
@@ -69,17 +75,21 @@ function validate(form: typeof initialForm): Errors {
     }
 
 
+
     if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
         errors.email = "Enter a valid email address";
     }
+
 
 
     if (form.products.trim().length < 3) errors.products = "Tell us which products you need";
     if (!form.quantity.trim()) errors.quantity = "Enter the quantity you need";
 
 
+
     return errors;
 }
+
 
 
 export default function BulkOrderPage() {
@@ -89,8 +99,10 @@ export default function BulkOrderPage() {
     const [errorMessage, setErrorMessage] = useState("");
 
 
+
     const [errors, setErrors] = useState<Errors>({});
     const messageRef = useRef<HTMLDivElement | null>(null);
+
 
 
     const showMessage = () =>
@@ -100,10 +112,12 @@ export default function BulkOrderPage() {
         );
 
 
+
     const handleChange = (
         event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
     ) => {
         const { name, value } = event.target;
+
 
 
         setForm((current) => ({
@@ -112,17 +126,21 @@ export default function BulkOrderPage() {
         }));
 
 
+
         setErrorMessage("");
         setSuccessMessage("");
         setErrors((current) => ({ ...current, [name]: undefined }));
     };
 
 
+
     const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
 
 
+
         if (loading) return;
+
 
 
         const found = validate(form);
@@ -130,9 +148,11 @@ export default function BulkOrderPage() {
         if (Object.keys(found).length > 0) return;
 
 
+
         setLoading(true);
         setErrorMessage("");
         setSuccessMessage("");
+
 
 
         try {
@@ -144,7 +164,9 @@ export default function BulkOrderPage() {
                 products: form.products.trim(),
                 quantity: form.quantity.trim(),
                 message: form.message.trim() || undefined,
+                website: String(new FormData(event.currentTarget).get("website") ?? ""),
             });
+
 
 
             setSuccessMessage(
@@ -163,6 +185,7 @@ export default function BulkOrderPage() {
             setLoading(false);
         }
     };
+
 
 
     return (
@@ -188,6 +211,7 @@ export default function BulkOrderPage() {
                         </Typography>
 
 
+
                         <Typography
                             component="h1"
                             sx={{
@@ -207,6 +231,7 @@ export default function BulkOrderPage() {
                         </Typography>
 
 
+
                         <Typography
                             sx={{
                                 fontSize: { xs: "1rem", md: "1.1rem" },
@@ -218,6 +243,7 @@ export default function BulkOrderPage() {
                             Looking for housekeeping and cleaning supplies for your
                             business? Tell us what you need and submit a bulk enquiry.
                         </Typography>
+
 
 
                         <Box
@@ -252,6 +278,7 @@ export default function BulkOrderPage() {
                             </Button>
 
 
+
                             <Button
                                 component={RouterLink}
                                 to="/products"
@@ -282,10 +309,12 @@ export default function BulkOrderPage() {
                         </Typography>
 
 
+
                         <Typography sx={{ color: "#64747A", lineHeight: 1.7 }}>
                             Three simple steps to get your bulk enquiry started.
                         </Typography>
                     </Stack>
+
 
 
                     <Grid container spacing={2}>
@@ -311,6 +340,7 @@ export default function BulkOrderPage() {
                                     </Typography>
 
 
+
                                     <Typography
                                         variant="h6"
                                         sx={{
@@ -321,6 +351,7 @@ export default function BulkOrderPage() {
                                     >
                                         {step.title}
                                     </Typography>
+
 
 
                                     <Typography
@@ -336,6 +367,7 @@ export default function BulkOrderPage() {
                         ))}
                     </Grid>
                 </Box>
+
 
 
                 {/* Enquiry and customer support */}
@@ -364,6 +396,7 @@ export default function BulkOrderPage() {
                         </Typography>
 
 
+
                         <Typography
                             component="h2"
                             sx={{
@@ -377,12 +410,14 @@ export default function BulkOrderPage() {
                         </Typography>
 
 
+
                         <Typography
                             sx={{ color: "#64747A", lineHeight: 1.8 }}
                         >
                             Fill in the details and submit your enquiry. Fields
                             marked with an asterisk are required.
                         </Typography>
+
 
 
                         <Box sx={{ width: "100%", maxWidth: 420, mx: "auto" }}>
@@ -400,6 +435,7 @@ export default function BulkOrderPage() {
                             />
 
 
+
                             <Box
                                 sx={{
                                     mt: 2,
@@ -415,6 +451,7 @@ export default function BulkOrderPage() {
                                     aria-hidden="true"
                                     sx={{ color: "#008C9E", fontSize: 28, mt: 0.25 }}
                                 />
+
 
 
                                 <Box>
@@ -435,6 +472,7 @@ export default function BulkOrderPage() {
                                     </Typography>
 
 
+
                                     <Typography
                                         sx={{
                                             mt: 0.5,
@@ -452,6 +490,7 @@ export default function BulkOrderPage() {
                     </Stack>
 
 
+
                     {/* Enquiry form */}
                     <Box
                         component="form"
@@ -459,7 +498,17 @@ export default function BulkOrderPage() {
                         noValidate
                     >
                         <Stack spacing={2}>
+                            <input
+                                type="text"
+                                name="website"
+                                tabIndex={-1}
+                                autoComplete="off"
+                                aria-hidden="true"
+                                style={{ position: "absolute", left: "-9999px", width: 0, height: 0, opacity: 0 }}
+                            />
+
                             <Box ref={messageRef} sx={{ scrollMarginTop: 120 }} />
+
 
 
                             {successMessage && (
@@ -469,11 +518,13 @@ export default function BulkOrderPage() {
                             )}
 
 
+
                             {errorMessage && (
                                 <Alert severity="error">
                                     {errorMessage}
                                 </Alert>
                             )}
+
 
 
                             <TextField
@@ -492,6 +543,7 @@ export default function BulkOrderPage() {
                             />
 
 
+
                             <TextField
                                 label="Business name"
                                 name="businessName"
@@ -506,6 +558,7 @@ export default function BulkOrderPage() {
                                     htmlInput: { maxLength: 150 },
                                 }}
                             />
+
 
 
                             <Grid container spacing={2}>
@@ -528,6 +581,7 @@ export default function BulkOrderPage() {
                                 </Grid>
 
 
+
                                 <Grid size={{ xs: 12, sm: 6 }}>
                                     <TextField
                                         label="Email address"
@@ -545,6 +599,7 @@ export default function BulkOrderPage() {
                                     />
                                 </Grid>
                             </Grid>
+
 
 
                             <TextField
@@ -565,6 +620,7 @@ export default function BulkOrderPage() {
                             />
 
 
+
                             <TextField
                                 label="Required quantity"
                                 name="quantity"
@@ -581,6 +637,7 @@ export default function BulkOrderPage() {
                             />
 
 
+
                             <TextField
                                 label="Additional message (optional)"
                                 name="message"
@@ -594,6 +651,7 @@ export default function BulkOrderPage() {
                                     htmlInput: { maxLength: 2000 },
                                 }}
                             />
+
 
 
                             <Button
@@ -635,6 +693,7 @@ export default function BulkOrderPage() {
                                     "Submit Bulk Enquiry"
                                 )}
                             </Button>
+
 
 
                             <Typography
